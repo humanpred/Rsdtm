@@ -244,3 +244,30 @@ test_that("dtc_complete_to_datetime reads every complete form the pattern accept
   expect_no_warning(ret <- dtc_complete_to_datetime(forms$dtc))
   expect_equal(ret, as.POSIXct(forms$utc, tz = "UTC"), tolerance = 1e-6)
 })
+
+test_that("dtc_complete_to_datetime with a non-UTC tz gives no message and the same instants", {
+  skip_if_no_time_zone("America/New_York")
+  x <- c("2015-04-13T08:00Z", "2015-04-13T08:00+02:00", "2015-04-13T08:00")
+  expect_no_message(ret <- dtc_complete_to_datetime(x, tz = "America/New_York"))
+  expect_equal(attr(ret, "tzone"), "America/New_York")
+  expect_equal(
+    as.numeric(ret),
+    as.numeric(as.POSIXct(c("2015-04-13 08:00", "2015-04-13 06:00", "2015-04-13 12:00"), tz = "UTC"))
+  )
+  ex <- data.frame(USUBJID = "A", EXTRT = "X", EXSTDTC = "2015-04-13T08:00Z")
+  expect_no_message(ret_first <- sdtm_first_dose(ex, tz = "America/New_York"))
+  expect_equal(as.numeric(ret_first$DTC_first_dose), as.numeric(as.POSIXct("2015-04-13 08:00", tz = "UTC")))
+})
+
+test_that("dtc_complete_to_datetime gives NA with a warning for a local time that does not exist", {
+  skip_if_no_time_zone("America/New_York")
+  # Clocks in New York moved from 02:00 to 03:00 on 2015-03-08
+  expect_warning(
+    ret <- dtc_complete_to_datetime(c("2015-03-08T02:30", "2015-03-08T03:30"), tz = "America/New_York"),
+    regexp = 'Some date-times do not exist in the time zone America/New_York (for example the hour skipped when clocks move forward) and are NA: "2015-03-08T02:30"',
+    fixed = TRUE
+  )
+  expect_equal(ret, as.POSIXct(c(NA, "2015-03-08 03:30"), tz = "America/New_York"))
+  # With a UTC offset the instant is known, so it exists
+  expect_no_warning(dtc_complete_to_datetime("2015-03-08T02:30-05:00", tz = "America/New_York"))
+})

@@ -29,6 +29,10 @@
 #'   record on an earlier day), the time of the first dose is unknown and
 #'   \code{DTC_first_dose} is \code{NA}.  It is also \code{NA} when a subject has no complete
 #'   value.  A Date column has no time of day, so it always gives \code{NA}.
+#'
+#'   A value without a UTC offset is read as a local time in \code{tz}; a local
+#'   time that does not exist there (the hour skipped when clocks move
+#'   forward) is \code{NA} with a warning.
 #' @importFrom dplyr is_grouped_df group_by_at rename_at summarize_at
 #' @importFrom lubridate is.POSIXt
 #' @export

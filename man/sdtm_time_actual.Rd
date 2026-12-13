@@ -52,7 +52,10 @@ Generate actual times from dates and times
 Character values are read as date-times before the difference is
   taken.  Only values with a complete date and a time to at least the minute
   are used; blank, missing, date-only, and partial values (and Date columns)
-  give \code{NA} rather than a made-up time.
+  give \code{NA} rather than a made-up time.  A value without a UTC offset
+  is read as a local time in \code{tz}; a local time that does not exist
+  there (the hour skipped when clocks move forward) is \code{NA} with a
+  warning.
 }
 \seealso{
 Other Date management and conversion:
