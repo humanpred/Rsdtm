@@ -40,7 +40,7 @@ sdtm_example_dataverse_eg
 Example SDTM ECG Test Results Data
 }
 \seealso{
-Other SDTM example data: 
+Other SDTM example data:
 \code{\link{sdtm_example_dataverse_ae}},
 \code{\link{sdtm_example_dataverse_dm}},
 \code{\link{sdtm_example_dataverse_lb}},

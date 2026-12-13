@@ -50,14 +50,18 @@ export(sdtm_first_dose)
 export(sdtm_time_actual)
 export(simplify_sdtm_names)
 export(standardize_sdtm_id)
-importFrom(dplyr,case_when)
-importFrom(dplyr,group_by_at)
-importFrom(dplyr,is_grouped_df)
-importFrom(dplyr,rename_all)
-importFrom(dplyr,rename_at)
-importFrom(dplyr,summarize_at)
-importFrom(lubridate,format_ISO8601)
-importFrom(lubridate,is.POSIXt)
-importFrom(lubridate,ymd_hms)
+importFrom(dplyr,
+  case_when,
+  group_by_at,
+  is_grouped_df,
+  rename_all,
+  rename_at,
+  summarize_at
+)
+importFrom(lubridate,
+  format_ISO8601,
+  is.POSIXt,
+  ymd_hms
+)
 importFrom(rio,import)
 importFrom(tools,file_path_sans_ext)

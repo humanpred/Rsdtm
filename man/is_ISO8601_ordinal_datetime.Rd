@@ -10,7 +10,7 @@ is_ISO8601_ordinal_datetime(x, ...)
 \item{x}{A vector of character strings to test}
 
 \item{...}{
-  Arguments passed on to \code{\link[=pattern_ISO8601_ordinal_datetime]{pattern_ISO8601_ordinal_datetime}}
+  Arguments passed on to \code{\link{pattern_ISO8601_ordinal_datetime}}
   \describe{
     \item{\code{truncated}}{Should the date/time be allowed to be truncated?  An integer
 indicating the highest required precision (0=second is required, 1=minute,
@@ -22,36 +22,36 @@ string to match.}
 Determine if a string matches an ISO 8601 date/time using ordinal date notation
 }
 \seealso{
-Other ISO8601 String checking: 
-\code{\link{is_ISO8601_calendar_date}()},
-\code{\link{is_ISO8601_calendar_datetime}()},
-\code{\link{is_ISO8601_time}()},
-\code{\link{is_ISO8601_timezone}()},
-\code{\link{is_ISO8601_week_datetime}()}
+Other ISO8601 String checking:
+\code{\link[=is_ISO8601_calendar_date]{is_ISO8601_calendar_date()}},
+\code{\link[=is_ISO8601_calendar_datetime]{is_ISO8601_calendar_datetime()}},
+\code{\link[=is_ISO8601_time]{is_ISO8601_time()}},
+\code{\link[=is_ISO8601_timezone]{is_ISO8601_timezone()}},
+\code{\link[=is_ISO8601_week_datetime]{is_ISO8601_week_datetime()}}
 
-Other Date management and conversion: 
-\code{\link{dateany_to_date}()},
-\code{\link{generate_dtc}()},
-\code{\link{is_ISO8601_calendar_date}()},
-\code{\link{is_ISO8601_calendar_datetime}()},
-\code{\link{is_ISO8601_time}()},
-\code{\link{is_ISO8601_timezone}()},
-\code{\link{is_ISO8601_week_datetime}()},
-\code{\link{make_dy}()},
-\code{\link{pattern_ISO8601_any_date}()},
-\code{\link{pattern_ISO8601_any_datetime}()},
-\code{\link{pattern_ISO8601_calendar_date}()},
-\code{\link{pattern_ISO8601_calendar_datetime}()},
-\code{\link{pattern_ISO8601_calendar_year}()},
-\code{\link{pattern_ISO8601_ordinal_date}()},
-\code{\link{pattern_ISO8601_ordinal_datetime}()},
-\code{\link{pattern_ISO8601_time}()},
-\code{\link{pattern_ISO8601_timezone}()},
-\code{\link{pattern_ISO8601_week_date}()},
-\code{\link{pattern_ISO8601_week_datetime}()},
-\code{\link{sdtm_dtc_to_datetime}()},
-\code{\link{sdtm_first_dose}()},
-\code{\link{sdtm_time_actual}()}
+Other Date management and conversion:
+\code{\link[=dateany_to_date]{dateany_to_date()}},
+\code{\link[=generate_dtc]{generate_dtc()}},
+\code{\link[=is_ISO8601_calendar_date]{is_ISO8601_calendar_date()}},
+\code{\link[=is_ISO8601_calendar_datetime]{is_ISO8601_calendar_datetime()}},
+\code{\link[=is_ISO8601_time]{is_ISO8601_time()}},
+\code{\link[=is_ISO8601_timezone]{is_ISO8601_timezone()}},
+\code{\link[=is_ISO8601_week_datetime]{is_ISO8601_week_datetime()}},
+\code{\link[=make_dy]{make_dy()}},
+\code{\link[=pattern_ISO8601_any_date]{pattern_ISO8601_any_date()}},
+\code{\link[=pattern_ISO8601_any_datetime]{pattern_ISO8601_any_datetime()}},
+\code{\link[=pattern_ISO8601_calendar_date]{pattern_ISO8601_calendar_date()}},
+\code{\link[=pattern_ISO8601_calendar_datetime]{pattern_ISO8601_calendar_datetime()}},
+\code{\link[=pattern_ISO8601_calendar_year]{pattern_ISO8601_calendar_year()}},
+\code{\link[=pattern_ISO8601_ordinal_date]{pattern_ISO8601_ordinal_date()}},
+\code{\link[=pattern_ISO8601_ordinal_datetime]{pattern_ISO8601_ordinal_datetime()}},
+\code{\link[=pattern_ISO8601_time]{pattern_ISO8601_time()}},
+\code{\link[=pattern_ISO8601_timezone]{pattern_ISO8601_timezone()}},
+\code{\link[=pattern_ISO8601_week_date]{pattern_ISO8601_week_date()}},
+\code{\link[=pattern_ISO8601_week_datetime]{pattern_ISO8601_week_datetime()}},
+\code{\link[=sdtm_dtc_to_datetime]{sdtm_dtc_to_datetime()}},
+\code{\link[=sdtm_first_dose]{sdtm_first_dose()}},
+\code{\link[=sdtm_time_actual]{sdtm_time_actual()}}
 }
 \concept{Date management and conversion}
 \concept{ISO8601 String checking}
