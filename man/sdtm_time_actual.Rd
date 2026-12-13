@@ -35,7 +35,9 @@ time generation.  The regex will also be used to modify the name.}
 \code{"mins"}, or \code{"days"}).}
 
 \item{tz}{The time zone used to read date-times without a UTC offset (UTC
-if \code{is.null(tz)}).}
+if \code{is.null(tz)}).  Use the same \code{tz} as in
+\code{sdtm_first_dose()} when its result is the reference column.  A
+column that is already a date-time keeps its own instants.}
 }
 \value{
 \code{x} with new columns matching \code{dtc_col_pattern} named

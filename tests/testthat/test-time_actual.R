@@ -40,3 +40,22 @@ test_that("sdtm_time_actual with empty and all-missing input, the list method, a
     fixed = TRUE
   )
 })
+
+test_that("sdtm_first_dose and sdtm_time_actual agree on tz", {
+  ex <- data.frame(USUBJID = "A", EXTRT = "X", EXSTDTC = "2015-04-13T08:00")
+  pc <- data.frame(USUBJID = "A", PCDTC = "2015-04-13T10:30")
+  m_utc <- merge(pc, sdtm_first_dose(ex))
+  expect_equal(sdtm_time_actual(m_utc)$PCactual_hours, 2.5)
+  skip_if_no_time_zone("America/New_York")
+  m_ny <- merge(pc, sdtm_first_dose(ex, tz = "America/New_York"))
+  expect_equal(
+    m_ny$DTC_first_dose,
+    as.POSIXct("2015-04-13 08:00", tz = "America/New_York")
+  )
+  expect_equal(sdtm_time_actual(m_ny, tz = "America/New_York")$PCactual_hours, 2.5)
+  # The list method passes tz on
+  expect_equal(
+    sdtm_first_dose(list(EX = ex), tz = "America/New_York"),
+    sdtm_first_dose(ex, tz = "America/New_York")
+  )
+})

@@ -34,6 +34,8 @@
   and date-only or partial values give `NA` instead of a made-up time
   (including Date columns).  `sdtm_time_actual()` reads values without a UTC
   offset in `tz`, now UTC by default instead of the session's time zone, and
-  gives a clear error when `ref_col` is missing.
+  gives a clear error when `ref_col` is missing.  `sdtm_first_dose()` gains
+  the same `tz` argument, so the two give consistent results when used
+  together.
 * `pattern_ISO8601_timezone()` (and the patterns and checks built on it) now
   accept the UTC offsets +10 and -10, which were wrongly rejected.
