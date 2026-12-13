@@ -20,8 +20,8 @@
 #'   partial value is not given a made-up time.  When such a value is on or
 #'   before the date of the earliest complete value (for example a date-only
 #'   record on an earlier day), the time of the first dose is unknown and
-#'   `DTC_first_dose` is `NA`.  It is also `NA` when a subject has no complete
-#'   value.  A Date column has no time of day, so it always gives `NA`.
+#'   \code{DTC_first_dose} is \code{NA}.  It is also \code{NA} when a subject has no complete
+#'   value.  A Date column has no time of day, so it always gives \code{NA}.
 #' @importFrom dplyr is_grouped_df group_by_at rename_at summarize_at
 #' @importFrom lubridate is.POSIXt
 #' @export

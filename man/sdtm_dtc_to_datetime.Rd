@@ -36,15 +36,15 @@ so it is used as `truncated - 3` for dates.}
 }
 \value{
 The data with the date converted.  A vector (or column) whose
-  values are all complete dates (`YYYY-MM-DD`), blank, or missing is
+  values are all complete dates (\code{YYYY-MM-DD}), blank, or missing is
   returned as a Date vector, so an all-blank column gives a Date vector of
-  `NA`.  Any other vector is returned as POSIXct (in UTC unless `tz` is
-  given in `...`), and the parts of a value that are missing are filled in
-  with their lowest value: a partial date such as `"2020-04"` becomes
+  \code{NA}.  Any other vector is returned as POSIXct (in UTC unless \code{tz} is
+  given in \code{...}), and the parts of a value that are missing are filled in
+  with their lowest value: a partial date such as \code{"2020-04"} becomes
   midnight on the first day of the month, an hour-only time such as
-  `"2020-04-02T03"` becomes 03:00:00, and the unknown time written by
-  `generate_dtc()` (`"2020-04-02TUN:UN:UN"`) becomes midnight.  Values that
-  cannot be read become `NA` with a warning from lubridate.
+  \code{"2020-04-02T03"} becomes 03:00:00, and the unknown time written by
+  \code{generate_dtc()} (\code{"2020-04-02TUN:UN:UN"}) becomes midnight.  Values that
+  cannot be read become \code{NA} with a warning from lubridate.
 }
 \description{
 Convert the character representation of the date in an original SDTM dataset

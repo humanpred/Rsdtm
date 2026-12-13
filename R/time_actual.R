@@ -6,8 +6,8 @@
 #' @param dtc_col_pattern The regex to use to select columns to use for actual
 #'   time generation.  The regex will also be used to modify the name.
 #' @param units The units to report the actual time in (passed to
-#'   \code{as.numeric()} for a \code{difftime}, for example "hours", "mins",
-#'   or "days").
+#'   \code{as.numeric()} for a \code{difftime}, for example \code{"hours"},
+#'   \code{"mins"}, or \code{"days"}).
 #' @param tz The time zone used to read date-times without a UTC offset (UTC
 #'   if \code{is.null(tz)}).
 #' @param ... Passed to methods.

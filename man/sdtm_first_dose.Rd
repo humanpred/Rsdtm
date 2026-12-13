@@ -50,8 +50,8 @@ Character values are compared as date-times, not as text.  Blank
   partial value is not given a made-up time.  When such a value is on or
   before the date of the earliest complete value (for example a date-only
   record on an earlier day), the time of the first dose is unknown and
-  `DTC_first_dose` is `NA`.  It is also `NA` when a subject has no complete
-  value.  A Date column has no time of day, so it always gives `NA`.
+  \code{DTC_first_dose} is \code{NA}.  It is also \code{NA} when a subject has no complete
+  value.  A Date column has no time of day, so it always gives \code{NA}.
 }
 \seealso{
 Other Date management and conversion:

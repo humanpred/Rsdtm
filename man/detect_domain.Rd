@@ -29,7 +29,8 @@ these more specific classes:
   \item{\code{"rsdtm_error_multiple_domain_values"}}{The domain column has
   more than one value.}
   \item{\code{"rsdtm_error_conflicting_domain_columns"}}{More than one
-  column could give the domain (ADDOMAIN and RDOMAIN without DOMAIN).}
+  column could give the domain (\code{ADDOMAIN} and \code{RDOMAIN}
+  without \code{DOMAIN}).}
   \item{\code{"rsdtm_error_no_domain"}}{Neither the data nor a filename
   identify the domain.}
 }
