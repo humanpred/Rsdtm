@@ -2,6 +2,12 @@
 
 * Added `auto_supp` and `auto_dtc` arguments to `import_sdtm()`
 * Removed `merge_supp()` and related functions in favor of `metatools::combine_supp()`
+* Rsdtm now declares that it requires R 4.1 or later, which it already did
+  (`scale_x_VISITDY()` uses `...names()`, and dplyr, ggplot2, metatools, and
+  scales require R 4.1).  scales moved from Suggests to Imports (it is used
+  when the package is installed), stats and tools are now declared in
+  Imports, and the unused methods, readr, rlang, and tidyr were removed from
+  Imports.
 * `detect_domain()` errors now have classes, so callers can catch them
   without matching message text: every error has the class
   `rsdtm_error_detect_domain` plus `rsdtm_error_multiple_domain_values`,
