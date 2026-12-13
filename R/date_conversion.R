@@ -280,19 +280,70 @@ dtc_complete_to_datetime <- function(x, tz = "UTC") {
     stop("Invalid input class: ", paste(class(x), collapse = ", "))
   }
   x <- trimws(x)
-  ret <- as.POSIXct(rep(NA_real_, length(x)), origin = "1970-01-01", tz = tz)
+  ret <- rep(NA_real_, length(x))
   complete <- is_ISO8601_calendar_datetime(x, truncated = 1)
   if (any(complete)) {
-    # lubridate::ymd_hms() cannot read "hh:mm" followed by a UTC offset, so
-    # minute-precision values get zero seconds first.
-    with_seconds <-
-      sub(
-        x = x[complete],
-        pattern = "^([^T]+T[0-9]{2}:[0-9]{2})(?![:0-9])",
-        replacement = "\\1:00",
-        perl = TRUE
-      )
-    ret[complete] <- sdtm_dtc_to_datetime(with_seconds, truncated = 0, tz = tz)
+    ret[complete] <- dtc_complete_to_seconds(x[complete], tz = tz)
+  }
+  as.POSIXct(ret, origin = "1970-01-01", tz = tz)
+}
+
+#' Seconds since 1970-01-01 UTC for complete ISO 8601 calendar date-times
+#'
+#' Each value is split into its local date-time and its UTC offset and read
+#' with one explicit format.  (`lubridate::ymd_hms()` guesses the format from
+#' the whole vector, so the same value can lose its fraction or fail to parse
+#' depending on the other values, and it cannot read "hh:mm" followed by an
+#' offset or a comma as the decimal sign.)
+#'
+#' @param x Character values for which
+#'   `is_ISO8601_calendar_datetime(x, truncated = 1)` is `TRUE`
+#' @inheritParams dtc_complete_to_datetime
+#' @return A numeric vector; `NA` with a warning for a local time that does
+#'   not exist in `tz` (the hour skipped when clocks move forward)
+#' @keywords Internal
+#' @noRd
+dtc_complete_to_seconds <- function(x, tz) {
+  pattern_parts <-
+    paste0(
+      "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2})", # date, hour, minute
+      "(?::([0-9]{2})(?:[.,]([0-9]+))?)?", # second and fraction
+      "(Z|[+-][0-9]{2}(?::[0-9]{2})?)?$" # UTC offset
+    )
+  part_minute <- sub(pattern_parts, "\\1", x, perl = TRUE)
+  part_second <- sub(pattern_parts, "\\2", x, perl = TRUE)
+  part_fraction <- sub(pattern_parts, "\\3", x, perl = TRUE)
+  part_offset <- sub(pattern_parts, "\\4", x, perl = TRUE)
+  part_second[part_second %in% ""] <- "00"
+  local_text <-
+    paste0(
+      part_minute, ":", part_second,
+      ifelse(part_fraction %in% "", "", paste0(".", part_fraction))
+    )
+  format_local <- "%Y-%m-%dT%H:%M:%OS"
+  has_offset <- !(part_offset %in% "")
+  ret <- rep(NA_real_, length(x))
+  if (any(!has_offset)) {
+    ret[!has_offset] <-
+      as.numeric(lubridate::fast_strptime(local_text[!has_offset], format = format_local, tz = tz, lt = FALSE))
+  }
+  if (any(has_offset)) {
+    offset <- part_offset[has_offset]
+    offset_sign <- ifelse(startsWith(offset, "-"), -1, 1)
+    offset_hour <- as.numeric(ifelse(offset %in% "Z", "0", substr(offset, 2, 3)))
+    offset_minute <- as.numeric(ifelse(nchar(offset) == 6, substr(offset, 5, 6), "0"))
+    offset_seconds <- offset_sign * (offset_hour * 3600 + offset_minute * 60)
+    # The local time is read as if it were UTC, then the offset is removed
+    ret[has_offset] <-
+      as.numeric(lubridate::fast_strptime(local_text[has_offset], format = format_local, tz = "UTC", lt = FALSE)) -
+      offset_seconds
+  }
+  if (any(is.na(ret))) {
+    warning(
+      "Some date-times do not exist in the time zone ", tz,
+      " (for example the hour skipped when clocks move forward) and are NA: ",
+      paste0('"', unique(x[is.na(ret)]), '"', collapse = ", ")
+    )
   }
   ret
 }

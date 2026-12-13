@@ -215,3 +215,32 @@ test_that("import_sdtm sends ... to rio::import only, also with auto_dtc", {
   expect_s3_class(ld_sdtm$DM$RFPENDTC, "POSIXct")
   expect_equal(nrow(ld_sdtm$DM), nrow(suppressMessages(import_sdtm(test_path("example-sdtm/dm.xpt")))$DM))
 })
+
+test_that("dtc_complete_to_datetime reads every complete form the pattern accepts", {
+  # Each accepted complete form and the instant (in UTC) it stands for
+  forms <-
+    rbind(
+      data.frame(dtc = "2020-04-02T03:04", utc = "2020-04-02 03:04:00"),
+      data.frame(dtc = "2020-04-02T03:04:05", utc = "2020-04-02 03:04:05"),
+      data.frame(dtc = "2020-04-02T03:04:05.5", utc = "2020-04-02 03:04:05.5"),
+      data.frame(dtc = "2020-04-02T03:04:05,5", utc = "2020-04-02 03:04:05.5"),
+      data.frame(dtc = "2020-04-02T23:59:59.999", utc = "2020-04-02 23:59:59.999"),
+      data.frame(dtc = "2020-04-02T03:04Z", utc = "2020-04-02 03:04:00"),
+      data.frame(dtc = "2020-04-02T03:04:05Z", utc = "2020-04-02 03:04:05"),
+      data.frame(dtc = "2020-04-02T03:04:05.5Z", utc = "2020-04-02 03:04:05.5"),
+      data.frame(dtc = "2020-04-02T03:04:05,5Z", utc = "2020-04-02 03:04:05.5"),
+      data.frame(dtc = "2020-04-02T03:04+02", utc = "2020-04-02 01:04:00"),
+      data.frame(dtc = "2020-04-02T03:04+02:30", utc = "2020-04-02 00:34:00"),
+      data.frame(dtc = "2020-04-02T03:04-00:30", utc = "2020-04-02 03:34:00"),
+      data.frame(dtc = "2020-04-02T03:04:05-10:00", utc = "2020-04-02 13:04:05"),
+      data.frame(dtc = "2020-04-02T03:04:05+14", utc = "2020-04-01 13:04:05"),
+      data.frame(dtc = "2020-04-02T03:04:05.123+05:45", utc = "2020-04-01 21:19:05.123"),
+      data.frame(dtc = "2020-04-02T03:04:05,25-00:15", utc = "2020-04-02 03:19:05.25")
+    )
+  expect_equal(
+    is_ISO8601_calendar_datetime(forms$dtc, truncated = 1),
+    rep(TRUE, nrow(forms))
+  )
+  expect_no_warning(ret <- dtc_complete_to_datetime(forms$dtc))
+  expect_equal(ret, as.POSIXct(forms$utc, tz = "UTC"), tolerance = 1e-6)
+})
