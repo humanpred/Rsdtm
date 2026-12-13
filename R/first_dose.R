@@ -19,7 +19,10 @@
 #'   containing the date and time of the first dose as a POSIXct value (in
 #'   \code{tz} for character input).
 #' @details Character values are compared as date-times, not as text.  Blank
-#'   and missing values are ignored.  Only values with a complete date and a
+#'   (including white-space-only) and missing values are ignored.  Text with no
+#'   date (such as \code{"UNK"} or \code{"NOT DONE"}) says nothing about when
+#'   the dose was given, so it could be the first dose, and
+#'   \code{DTC_first_dose} is \code{NA}.  Only values with a complete date and a
 #'   time to at least the minute are used as the time of a dose; a date-only or
 #'   partial value is not given a made-up time.  When such a value is on or
 #'   before the date of the earliest complete value (for example a date-only

@@ -68,3 +68,15 @@ test_that("sdtm_first_dose list method and errors", {
     regexp = "Only one value is expected in the trt_col"
   )
 })
+
+test_that("dtc_first_datetime treats white space as blank and text without a date as unknown", {
+  first <- as.POSIXct("2015-04-13 08:00", tz = "UTC")
+  expect_equal(dtc_first_datetime(c("2015-04-13T08:00", "  ")), first)
+  expect_equal(dtc_first_datetime(c("2015-04-13T08:00", "\t")), first)
+  expect_equal(dtc_first_datetime(c(" 2015-04-13T08:00 ", "")), first)
+  # Text that is no date says nothing about when the dose was given, so it
+  # could be the earliest dose
+  expect_equal(dtc_first_datetime(c("2015-04-13T08:00", "UNK")), first[NA_integer_])
+  expect_equal(dtc_first_datetime(c("2015-04-13T08:00", "NOT DONE")), first[NA_integer_])
+  expect_equal(dtc_first_datetime(c("UNK", "  ")), first[NA_integer_])
+})
