@@ -11,7 +11,8 @@ dateany_to_date(x)
 \item{x}{An ISO8601 formatted character string, POSIXt object, or Date object}
 }
 \value{
-A Date object
+A Date object.  For a POSIXt object, the date is the one in the
+  object's own time zone.
 }
 \description{
 All values must be converted (without additional NA values created).  For

@@ -2,6 +2,10 @@
 
 * Added `auto_supp` and `auto_dtc` arguments to `import_sdtm()`
 * Removed `merge_supp()` and related functions in favor of `metatools::combine_supp()`
+* `dateany_to_date()`, and so `make_dy()`, now take the date of a POSIXct
+  value in its own time zone instead of in UTC (behaviour change: a late
+  evening time west of UTC, or an early morning time east of it, gave the
+  wrong day).
 * `sdtm_first_dose()` and `sdtm_time_actual()` now read --DTC values as
   date-times before comparing or subtracting them (behaviour change: the
   results were wrong).  Previously the first dose was the smallest value as

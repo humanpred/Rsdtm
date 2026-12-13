@@ -184,7 +184,8 @@ generate_dtc <- function(datetime=NULL, date=NULL, time=NULL, early_hour="05", a
 #' \code{"T"}.
 #'
 #' @param x An ISO8601 formatted character string, POSIXt object, or Date object
-#' @return A Date object
+#' @return A Date object.  For a POSIXt object, the date is the one in the
+#'   object's own time zone.
 #' @examples
 #' dateany_to_date("2022-01-02")
 #' dateany_to_date("2022-01-02T03:04") # the time part is automatically dropped
@@ -202,7 +203,9 @@ dateany_to_date <- function(x) {
     }
     ret <- base::as.Date(x = substr(x, 1, 10), tryFormats = "%Y-%m-%d")
   } else if (is.POSIXt(x)) {
-    ret <- as.Date(x)
+    # format() gives the date in the value's own time zone; as.Date() on a
+    # POSIXct would give the date in UTC.
+    ret <- as.Date(format(x, "%Y-%m-%d"))
   } else if (inherits(x, "Date")) {
     ret <- x
   } else {

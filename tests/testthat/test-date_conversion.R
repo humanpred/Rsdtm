@@ -160,3 +160,19 @@ test_that("dtc_complete_to_datetime keeps only complete date-times", {
   )
   expect_error(dtc_complete_to_datetime(5), regexp = "Invalid input class: numeric")
 })
+
+test_that("dateany_to_date and make_dy keep the date of a date-time in its own time zone", {
+  late_ny <- as.POSIXct("2022-01-02 22:00", tz = "America/New_York")
+  early_tokyo <- as.POSIXct("2022-01-02 01:00", tz = "Asia/Tokyo")
+  expect_equal(dateany_to_date(late_ny), as.Date("2022-01-02"))
+  expect_equal(dateany_to_date(early_tokyo), as.Date("2022-01-02"))
+  expect_equal(dateany_to_date(as.POSIXlt(late_ny)), as.Date("2022-01-02"))
+  expect_equal(dateany_to_date(as.POSIXlt(early_tokyo)), as.Date("2022-01-02"))
+  expect_equal(
+    dateany_to_date(c(late_ny, NA)),
+    as.Date(c("2022-01-02", NA))
+  )
+  expect_equal(make_dy(late_ny, "2022-01-02"), 1L)
+  expect_equal(make_dy(early_tokyo, "2022-01-02"), 1L)
+  expect_equal(make_dy("2022-01-03", late_ny), 2L)
+})
