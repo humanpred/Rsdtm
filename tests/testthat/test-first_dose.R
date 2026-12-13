@@ -105,3 +105,11 @@ test_that("dtc_first_datetime limits: same-day incomplete values and mixed offse
     as.POSIXct("2015-04-14 04:00", tz = "UTC")
   )
 })
+
+test_that("sdtm_first_dose and sdtm_time_actual read a factor as its text", {
+  ex <- data.frame(USUBJID = "A", EXTRT = "X", EXSTDTC = factor(c("2015-04-13T09:00", "2015-04-13T08:00", "")))
+  ret <- sdtm_first_dose(ex)
+  expect_equal(ret$DTC_first_dose, as.POSIXct("2015-04-13 08:00", tz = "UTC"))
+  pc <- data.frame(PCDTC = factor("2015-04-13T10:30"), DTC_first_dose = factor("2015-04-13T08:00"))
+  expect_equal(sdtm_time_actual(pc)$PCactual_hours, 2.5)
+})

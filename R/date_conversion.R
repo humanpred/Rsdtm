@@ -263,8 +263,8 @@ make_dy <- function(dates, refdt) {
 #' date-only, and partial values give `NA`, never a time made up from the
 #' missing parts.
 #'
-#' @param x A character vector of ISO 8601 values, a Date vector (no time of
-#'   day, so all `NA`), or a POSIXt vector (returned as POSIXct).
+#' @param x A character vector (or factor) of ISO 8601 values, a Date vector
+#'   (no time of day, so all `NA`), or a POSIXt vector (returned as POSIXct).
 #' @param tz The time zone for values without a UTC offset.
 #' @return A POSIXct vector the length of `x`
 #' @keywords Internal
@@ -275,6 +275,8 @@ dtc_complete_to_datetime <- function(x, tz = "UTC") {
   }
   if (inherits(x, "Date")) {
     x <- format(x, "%Y-%m-%d")
+  } else if (is.factor(x)) {
+    x <- as.character(x)
   }
   if (!is.character(x)) {
     stop("Invalid input class: ", paste(class(x), collapse = ", "))
@@ -364,6 +366,8 @@ dtc_complete_to_seconds <- function(x, tz) {
 dtc_first_datetime <- function(x, tz = "UTC") {
   if (inherits(x, "Date")) {
     x <- format(x, "%Y-%m-%d")
+  } else if (is.factor(x)) {
+    x <- as.character(x)
   }
   times <- dtc_complete_to_datetime(x, tz = tz)
   if (all(is.na(times))) {
