@@ -380,12 +380,42 @@ dtc_first_datetime <- function(x, tz = "UTC") {
       return(times[NA_integer_])
     }
     incomplete_date <- substr(x[incomplete], 1, attr(date_match, "match.length"))
+    # The date as written, so a value with a UTC offset keeps its own date
     first_date <- substr(x[idx_first], 1, 10)
-    # A prefix of first_date (such as "2015-04" for "2015-04-13") sorts before
-    # it, so `<=` also catches partial dates that may be on the same day.
-    if (any(incomplete_date <= first_date)) {
+    if (!all(dtc_date_part_after(incomplete_date, first_date))) {
       return(times[NA_integer_])
     }
   }
   times[idx_first]
+}
+
+#' Is a (possibly partial) date certainly after a complete date?
+#'
+#' Year, month, and day are compared as numbers, so the result does not depend
+#' on the session's collation.  A partial date is after `first_date` only when
+#' its known parts show it: `"2015-05"` is after `"2015-04-13"`, but
+#' `"2015-04"` may be the same day, so it is not.
+#'
+#' @param date A character vector of `"YYYY"`, `"YYYY-MM"`, or `"YYYY-MM-DD"`
+#' @param first_date A complete date, `"YYYY-MM-DD"`
+#' @return A logical vector the length of `date`
+#' @keywords Internal
+#' @noRd
+dtc_date_part_after <- function(date, first_date) {
+  year <- as.integer(substr(date, 1, 4))
+  month <- dtc_date_number(date, 6)
+  day <- dtc_date_number(date, 9)
+  first_year <- as.integer(substr(first_date, 1, 4))
+  first_month <- as.integer(substr(first_date, 6, 7))
+  first_day <- as.integer(substr(first_date, 9, 10))
+  later_day <- !is.na(day) & day > first_day
+  later_month <- !is.na(month) & (month > first_month | (month == first_month & later_day))
+  year > first_year | (year == first_year & later_month)
+}
+
+#' The two-digit number starting at `start` in a partial date, `NA` when the
+#' date is too short to have it
+#' @noRd
+dtc_date_number <- function(x, start) {
+  ifelse(nchar(x) >= start + 1, as.integer(substr(x, start, start + 1)), NA_integer_)
 }

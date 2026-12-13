@@ -80,3 +80,28 @@ test_that("dtc_first_datetime treats white space as blank and text without a dat
   expect_equal(dtc_first_datetime(c("2015-04-13T08:00", "NOT DONE")), first[NA_integer_])
   expect_equal(dtc_first_datetime(c("UNK", "  ")), first[NA_integer_])
 })
+
+test_that("dtc_date_part_after compares year, month, and day as numbers", {
+  expect_equal(
+    dtc_date_part_after(
+      c("2016", "2015", "2014", "2015-05", "2015-04", "2015-03", "2015-04-14", "2015-04-13", "2015-04-12", "2016-01-01"),
+      "2015-04-13"
+    ),
+    c(TRUE, FALSE, FALSE, TRUE, FALSE, FALSE, TRUE, FALSE, FALSE, TRUE)
+  )
+  expect_equal(dtc_date_part_after(character(), "2015-04-13"), logical())
+})
+
+test_that("dtc_first_datetime limits: same-day incomplete values and mixed offsets", {
+  # An incomplete value later on the same day still makes the time unknown
+  expect_equal(
+    dtc_first_datetime(c("2015-04-13T08:00", "2015-04-13T20")),
+    as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC")
+  )
+  # A date-only value is compared with the date as written in the earliest
+  # complete value, not its date in UTC
+  expect_equal(
+    dtc_first_datetime(c("2015-04-13T23:00-05:00", "2015-04-14")),
+    as.POSIXct("2015-04-14 04:00", tz = "UTC")
+  )
+})

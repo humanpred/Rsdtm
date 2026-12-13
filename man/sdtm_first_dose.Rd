@@ -61,6 +61,11 @@ Character values are compared as date-times, not as text.  Blank
   record on an earlier day), the time of the first dose is unknown and
   \code{DTC_first_dose} is \code{NA}.  It is also \code{NA} when a subject has no complete
   value.  A Date column has no time of day, so it always gives \code{NA}.
+  The rule looks at the date part only, so an incomplete value later on the
+  same day (such as \code{"2015-04-13T20"} after \code{"2015-04-13T08:00"})
+  still gives \code{NA}.  The date of the earliest complete value is its
+  date as written, so with mixed UTC offsets a date-only value is compared
+  with that date, not with the date in UTC.
 
   A value without a UTC offset is read as a local time in \code{tz}; a local
   time that does not exist there (the hour skipped when clocks move
