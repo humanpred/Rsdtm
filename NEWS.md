@@ -4,15 +4,18 @@
 * Removed `merge_supp()` and related functions in favor of `metatools::combine_supp()`
 * Rsdtm now declares that it requires R 4.1 or later, which it already did
   (`scale_x_VISITDY()` uses `...names()`, and dplyr, ggplot2, metatools, and
-  scales require R 4.1).  scales moved from Suggests to Imports (it is used
-  when the package is installed), stats and tools are now declared in
+  scales require R 4.1).  scales moved from Suggests to Imports because
+  `scale_x_VISITDY()` needs it, stats and tools are now declared in
   Imports, and the unused methods, readr, rlang, and tidyr were removed from
   Imports.
-* `detect_domain()` errors now have classes, so callers can catch them
-  without matching message text: every error has the class
-  `rsdtm_error_detect_domain` plus `rsdtm_error_multiple_domain_values`,
-  `rsdtm_error_conflicting_domain_columns`, or `rsdtm_error_no_domain`.  The
-  messages are unchanged.
+* The three errors `detect_domain()` raises itself now have classes, so
+  callers can catch them without matching message text: each has the class
+  `rsdtm_error_detect_domain` plus `rsdtm_error_multiple_domain_values`
+  (more than one domain value), `rsdtm_error_conflicting_domain_columns`
+  (more than one column could give the domain), or `rsdtm_error_no_domain`
+  (neither the data nor a filename identify the domain).  The messages are
+  unchanged.  Input that is not a data frame still raises base R's own
+  error.
 * `detect_domain()`'s `filename` argument is now optional (default `NULL`);
   it is needed only when the data do not identify the domain.
 * The data frame method of `c_to_n()` now passes its extra arguments (such as

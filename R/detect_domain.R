@@ -7,8 +7,9 @@
 #' @param verbose Report domain detected and detection method?
 #' @return A character scalar with the name of the domain
 #' @section Errors:
-#' Every error has the class \code{"rsdtm_error_detect_domain"} and one of
-#' these more specific classes:
+#' The three errors \code{detect_domain()} raises itself have the class
+#' \code{"rsdtm_error_detect_domain"} and one of these more specific classes
+#' (input that is not a data frame raises base R's own error):
 #' \describe{
 #'   \item{\code{"rsdtm_error_multiple_domain_values"}}{The domain column has
 #'   more than one value.}

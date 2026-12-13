@@ -67,6 +67,12 @@ Character values are compared as date-times, not as text.  Blank
   date as written, so with mixed UTC offsets a date-only value is compared
   with that date, not with the date in UTC.
 
+  Values already converted by \code{sdtm_dtc_to_datetime()} (for example by
+  \code{import_sdtm(auto_dtc = TRUE)}) have lost their precision: a POSIXct
+  column is treated as complete (a partial value has already been given a
+  time), and a Date column gives \code{NA}.  Use the character values to
+  apply the rules above.
+
   A value without a UTC offset is read as a local time in \code{tz}; a local
   time that does not exist there (the hour skipped when clocks move
   forward) is \code{NA} with a warning.
