@@ -2,6 +2,8 @@
 
 * Added `auto_supp` and `auto_dtc` arguments to `import_sdtm()`
 * Removed `merge_supp()` and related functions in favor of `metatools::combine_supp()`
+* The data frame method of `c_to_n()` now passes its extra arguments (such as
+  `pattern_numeric`) on to the column method; they were ignored.
 * The data frame and list methods of `sdtm_dtc_to_datetime()` now pass their
   extra arguments (such as `truncated` and `tz`) on; they were ignored.
   `import_sdtm(auto_dtc = TRUE)` sends its `...` only to `rio::import()`, as
