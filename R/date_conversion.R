@@ -326,8 +326,12 @@ dtc_complete_to_seconds <- function(x, tz) {
   has_offset <- !(part_offset %in% "")
   ret <- rep(NA_real_, length(x))
   if (any(!has_offset)) {
-    ret[!has_offset] <-
-      as.numeric(lubridate::fast_strptime(local_text[!has_offset], format = format_local, tz = tz, lt = FALSE))
+    parsed_local <- lubridate::fast_strptime(local_text[!has_offset], format = format_local, tz = tz, lt = FALSE)
+    # A local time that does not exist in tz is NA on some platforms and moved
+    # by the skipped hour on others; it does not format back to itself.
+    round_trip <- format(parsed_local, "%Y-%m-%dT%H:%M", tz = tz)
+    exists_local <- !is.na(round_trip) & round_trip == part_minute[!has_offset]
+    ret[!has_offset] <- ifelse(exists_local, as.numeric(parsed_local), NA_real_)
   }
   if (any(has_offset)) {
     offset <- part_offset[has_offset]
