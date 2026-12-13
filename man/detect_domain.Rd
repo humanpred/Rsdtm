@@ -4,12 +4,14 @@
 \alias{detect_domain}
 \title{Detect the SDTM or ADaM domain of a dataset (possibly via filename)}
 \usage{
-detect_domain(x, filename, verbose = TRUE)
+detect_domain(x, filename = NULL, verbose = TRUE)
 }
 \arguments{
 \item{x}{The data}
 
-\item{filename}{The filename associated with \code{x}}
+\item{filename}{The filename associated with \code{x}, used only when the
+data do not identify the domain.  It may be omitted (or \code{NULL}) when
+the data are not from a file.}
 
 \item{verbose}{Report domain detected and detection method?}
 }
@@ -19,4 +21,18 @@ A character scalar with the name of the domain
 \description{
 Detect the SDTM or ADaM domain of a dataset (possibly via filename)
 }
+\section{Errors}{
+
+Every error has the class \code{"rsdtm_error_detect_domain"} and one of
+these more specific classes:
+\describe{
+  \item{\code{"rsdtm_error_multiple_domain_values"}}{The domain column has
+  more than one value.}
+  \item{\code{"rsdtm_error_conflicting_domain_columns"}}{More than one
+  column could give the domain (ADDOMAIN and RDOMAIN without DOMAIN).}
+  \item{\code{"rsdtm_error_no_domain"}}{Neither the data nor a filename
+  identify the domain.}
+}
+}
+
 \concept{Domain detection}

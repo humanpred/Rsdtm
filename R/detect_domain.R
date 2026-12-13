@@ -1,12 +1,25 @@
 #' Detect the SDTM or ADaM domain of a dataset (possibly via filename)
 #'
 #' @param x The data
-#' @param filename The filename associated with \code{x}
+#' @param filename The filename associated with \code{x}, used only when the
+#'   data do not identify the domain.  It may be omitted (or \code{NULL}) when
+#'   the data are not from a file.
 #' @param verbose Report domain detected and detection method?
 #' @return A character scalar with the name of the domain
+#' @section Errors:
+#' Every error has the class \code{"rsdtm_error_detect_domain"} and one of
+#' these more specific classes:
+#' \describe{
+#'   \item{\code{"rsdtm_error_multiple_domain_values"}}{The domain column has
+#'   more than one value.}
+#'   \item{\code{"rsdtm_error_conflicting_domain_columns"}}{More than one
+#'   column could give the domain (ADDOMAIN and RDOMAIN without DOMAIN).}
+#'   \item{\code{"rsdtm_error_no_domain"}}{Neither the data nor a filename
+#'   identify the domain.}
+#' }
 #' @export
 #' @family Domain detection
-detect_domain <- function(x, filename, verbose=TRUE) {
+detect_domain <- function(x, filename=NULL, verbose=TRUE) {
   if ("RELID" %in% names(x)) {
     return("RELREC")
   }
@@ -27,7 +40,7 @@ detect_domain <- function(x, filename, verbose=TRUE) {
 #' @importFrom tools file_path_sans_ext
 make_sdtm_domain_from_filename <- function(filenames = NULL) {
   if (is.null(filenames)) {
-    stop("filenames may not be NULL.")
+    stop_detect_domain("filenames may not be NULL.", class="rsdtm_error_no_domain")
   } else {
     toupper(base::basename(tools::file_path_sans_ext(filenames)))
   }
@@ -50,18 +63,22 @@ make_sdtm_domain_from_domain <- function(data) {
     if ("DOMAIN" %in% domain_column_name) {
       domain_column_name <- "DOMAIN"
     } else {
-      stop("Multiple columns that may define the domain are present (",
-           paste(domain_column_name, collapse=", "),
-           "); uncertain how to proceed.")
+      stop_detect_domain(
+        "Multiple columns that may define the domain are present (",
+        paste(domain_column_name, collapse=", "),
+        "); uncertain how to proceed.",
+        class="rsdtm_error_conflicting_domain_columns"
+      )
     }
   }
   ret <- unique(data[[domain_column_name]])
   if (length(ret) != 1) {
-    stop(
+    stop_detect_domain(
       "More than one domain value cannot be present to make an SDTM name. ",
       domain_column_name,
       " values found are: ",
-      paste(ret, collapse = ", ")
+      paste(ret, collapse = ", "),
+      class="rsdtm_error_multiple_domain_values"
     )
   }
   if (domain_column_name %in% "RDOMAIN") {
@@ -69,4 +86,21 @@ make_sdtm_domain_from_domain <- function(data) {
     ret <- paste0("SUPP", ret)
   }
   ret
+}
+
+#' Signal a classed error from domain detection
+#'
+#' @param ... Pasted together (with no separator) as the error message
+#' @param class The class for the specific reason of the error; the class
+#'   `"rsdtm_error_detect_domain"` is always added after it.
+#' @param call The call reported with the error
+#' @return Does not return; signals an error
+#' @noRd
+stop_detect_domain <- function(..., class, call=sys.call(-1)) {
+  stop(
+    structure(
+      class=c(class, "rsdtm_error_detect_domain", "error", "condition"),
+      list(message=paste0(...), call=call)
+    )
+  )
 }
