@@ -2,6 +2,10 @@
 
 * Added `auto_supp` and `auto_dtc` arguments to `import_sdtm()`
 * Removed `merge_supp()` and related functions in favor of `metatools::combine_supp()`
+* The data frame and list methods of `sdtm_dtc_to_datetime()` now pass their
+  extra arguments (such as `truncated` and `tz`) on; they were ignored.
+  `import_sdtm(auto_dtc = TRUE)` sends its `...` only to `rio::import()`, as
+  documented.
 * `dateany_to_date()`, and so `make_dy()`, now take the date of a POSIXct
   value in its own time zone instead of in UTC (behaviour change: a late
   evening time west of UTC, or an early morning time east of it, gave the

@@ -8,8 +8,16 @@
 #'   so it is used as `truncated - 3` for dates.
 #' @param ... Additional arguments passed to `lubridate::ymd_hms()` or
 #'   `lubridate::ymd()`
-#' @return The data with the date converted.  Note that all dates will be
-#'   returned as POSIXct objects, so partial dates will appear as the
+#' @return The data with the date converted.  A vector (or column) whose
+#'   values are all complete dates (`YYYY-MM-DD`), blank, or missing is
+#'   returned as a Date vector, so an all-blank column gives a Date vector of
+#'   `NA`.  Any other vector is returned as POSIXct (in UTC unless `tz` is
+#'   given in `...`), and the parts of a value that are missing are filled in
+#'   with their lowest value: a partial date such as `"2020-04"` becomes
+#'   midnight on the first day of the month, an hour-only time such as
+#'   `"2020-04-02T03"` becomes 03:00:00, and the unknown time written by
+#'   `generate_dtc()` (`"2020-04-02TUN:UN:UN"`) becomes midnight.  Values that
+#'   cannot be read become `NA` with a warning from lubridate.
 #' @family Date management and conversion
 #' @export
 sdtm_dtc_to_datetime <- function(x, ...) {
@@ -63,7 +71,7 @@ sdtm_dtc_to_datetime.character <- function(x, truncated=5, ...) {
 sdtm_dtc_to_datetime.data.frame <- function(x, date_col_pattern="DTC$", ...) {
   date_col_names <- grep(names(x), pattern=date_col_pattern, value=TRUE)
   for (current_name in date_col_names) {
-    x[[current_name]] <- sdtm_dtc_to_datetime(x[[current_name]])
+    x[[current_name]] <- sdtm_dtc_to_datetime(x[[current_name]], ...)
   }
   x
 }

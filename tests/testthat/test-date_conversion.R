@@ -176,3 +176,32 @@ test_that("dateany_to_date and make_dy keep the date of a date-time in its own t
   expect_equal(make_dy(early_tokyo, "2022-01-02"), 1L)
   expect_equal(make_dy("2022-01-03", late_ny), 2L)
 })
+
+test_that("sdtm_dtc_to_datetime data.frame and list methods pass arguments on", {
+  d <- data.frame(XXDTC = c("2020-01-02T03:04", "2020-01-02T03"), XXORRES = "A")
+  # truncated = 1 requires minutes, so the hour-only value does not parse
+  expect_warning(
+    ret_truncated <- sdtm_dtc_to_datetime(d, truncated = 1),
+    regexp = "1 failed to parse"
+  )
+  expect_equal(ret_truncated$XXDTC, as.POSIXct(c("2020-01-02 03:04", NA), tz = "UTC"))
+  expect_equal(
+    sdtm_dtc_to_datetime(d, tz = "America/New_York")$XXDTC,
+    as.POSIXct(c("2020-01-02 03:04", "2020-01-02 03:00"), tz = "America/New_York")
+  )
+  expect_equal(
+    sdtm_dtc_to_datetime(list(XX = d), tz = "America/New_York")$XX$XXDTC,
+    as.POSIXct(c("2020-01-02 03:04", "2020-01-02 03:00"), tz = "America/New_York")
+  )
+  expect_equal(sdtm_dtc_to_datetime(d)$XXORRES, c("A", "A"))
+})
+
+test_that("import_sdtm sends ... to rio::import only, also with auto_dtc", {
+  ld_sdtm <-
+    suppressMessages(
+      import_sdtm(path = test_path("example-sdtm"), auto_dtc = TRUE, setclass = "tbl_df")
+    )
+  expect_s3_class(ld_sdtm$DM, "tbl_df")
+  expect_s3_class(ld_sdtm$DM$RFPENDTC, "POSIXct")
+  expect_equal(nrow(ld_sdtm$DM), nrow(suppressMessages(import_sdtm(test_path("example-sdtm/dm.xpt")))$DM))
+})
