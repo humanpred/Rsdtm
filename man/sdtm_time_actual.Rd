@@ -30,9 +30,12 @@ point.}
 \item{dtc_col_pattern}{The regex to use to select columns to use for actual
 time generation.  The regex will also be used to modify the name.}
 
-\item{units}{The units to report the actual time in (passed to \code{as.numeric}).}
+\item{units}{The units to report the actual time in (passed to
+\code{as.numeric()} for a \code{difftime}, for example "hours", "mins",
+or "days").}
 
-\item{tz}{The time zone for difftime (default is used if \code{is.null(tz)}).}
+\item{tz}{The time zone used to read date-times without a UTC offset (UTC
+if \code{is.null(tz)}).}
 }
 \value{
 \code{x} with new columns matching \code{dtc_col_pattern} named
@@ -42,6 +45,12 @@ time generation.  The regex will also be used to modify the name.}
 }
 \description{
 Generate actual times from dates and times
+}
+\details{
+Character values are read as date-times before the difference is
+  taken.  Only values with a complete date and a time to at least the minute
+  are used; blank, missing, date-only, and partial values (and Date columns)
+  give \code{NA} rather than a made-up time.
 }
 \seealso{
 Other Date management and conversion:

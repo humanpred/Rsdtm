@@ -137,3 +137,26 @@ test_that("make_dy", {
     c(-1L, 1L, 1L, NA_integer_)
   )
 })
+
+test_that("dtc_complete_to_datetime keeps only complete date-times", {
+  expect_equal(
+    dtc_complete_to_datetime(
+      c("2015-04-13T08:00", "2015-04-13T08:00:01.5", "2015-04-13T08:00+02:00",
+        "2015-04-13T08:00:00-01:30", "2015-04-13T08", "2015-04-13", "2015-04",
+        "2015-04-13TUN:UN:UN", "", NA)
+    ),
+    as.POSIXct(
+      c("2015-04-13 08:00:00", "2015-04-13 08:00:01.5", "2015-04-13 06:00:00",
+        "2015-04-13 09:30:00", NA, NA, NA, NA, NA, NA),
+      tz = "UTC"
+    )
+  )
+  expect_equal(dtc_complete_to_datetime(character()), as.POSIXct(numeric(), origin = "1970-01-01", tz = "UTC"))
+  expect_equal(dtc_complete_to_datetime(NA_character_), as.POSIXct(NA_real_, tz = "UTC"))
+  expect_equal(dtc_complete_to_datetime(as.Date("2015-04-13")), as.POSIXct(NA_real_, tz = "UTC"))
+  expect_equal(
+    dtc_complete_to_datetime("2015-04-13T08:00", tz = "America/New_York"),
+    as.POSIXct("2015-04-13 08:00", tz = "America/New_York")
+  )
+  expect_error(dtc_complete_to_datetime(5), regexp = "Invalid input class: numeric")
+})

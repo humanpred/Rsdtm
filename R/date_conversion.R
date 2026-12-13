@@ -243,3 +243,78 @@ make_dy <- function(dates, refdt) {
     )
   ady
 }
+
+#' Convert --DTC values to POSIXct, keeping only complete date-times
+#'
+#' A value is complete when it has a full calendar date and a time to at least
+#' the minute (seconds, fractional seconds, and a UTC offset are optional).
+#' Blank, missing, date-only, and partial values give `NA`, never a time made
+#' up from the missing parts.
+#'
+#' @param x A character vector of ISO 8601 values, a Date vector (no time of
+#'   day, so all `NA`), or a POSIXt vector (returned as POSIXct).
+#' @param tz The time zone for values without a UTC offset.
+#' @return A POSIXct vector the length of `x`
+#' @keywords Internal
+#' @noRd
+dtc_complete_to_datetime <- function(x, tz = "UTC") {
+  if (inherits(x, "POSIXt")) {
+    return(as.POSIXct(x))
+  }
+  if (inherits(x, "Date")) {
+    x <- format(x, "%Y-%m-%d")
+  }
+  if (!is.character(x)) {
+    stop("Invalid input class: ", paste(class(x), collapse = ", "))
+  }
+  ret <- as.POSIXct(rep(NA_real_, length(x)), origin = "1970-01-01", tz = tz)
+  complete <- is_ISO8601_calendar_datetime(x, truncated = 1)
+  if (any(complete)) {
+    # lubridate::ymd_hms() cannot read "hh:mm" followed by a UTC offset, so
+    # minute-precision values get zero seconds first.
+    with_seconds <-
+      sub(
+        x = x[complete],
+        pattern = "^([^T]+T[0-9]{2}:[0-9]{2})(?![:0-9])",
+        replacement = "\\1:00",
+        perl = TRUE
+      )
+    ret[complete] <- sdtm_dtc_to_datetime(with_seconds, truncated = 0, tz = tz)
+  }
+  ret
+}
+
+#' The earliest complete --DTC date-time, or `NA` when it cannot be known
+#'
+#' Blank and missing values are ignored.  When a non-blank value is not a
+#' complete date-time (see `dtc_complete_to_datetime()`) and its known date
+#' part is on or before the date of the earliest complete value, the earliest
+#' time is unknown, so the result is `NA`.
+#'
+#' @inheritParams dtc_complete_to_datetime
+#' @return A POSIXct scalar
+#' @keywords Internal
+#' @noRd
+dtc_first_datetime <- function(x, tz = "UTC") {
+  if (inherits(x, "Date")) {
+    x <- format(x, "%Y-%m-%d")
+  }
+  times <- dtc_complete_to_datetime(x, tz = tz)
+  if (all(is.na(times))) {
+    return(times[NA_integer_])
+  }
+  idx_first <- which.min(times)
+  if (is.character(x)) {
+    incomplete <- is.na(times) & !is.na(x) & !(x %in% "")
+    # The leading year, year-month, or year-month-day; "" when there is none
+    date_match <- regexpr("^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?", x[incomplete])
+    incomplete_date <- substr(x[incomplete], 1, attr(date_match, "match.length"))
+    first_date <- substr(x[idx_first], 1, 10)
+    # A prefix of first_date (such as "2015-04" for "2015-04-13") sorts before
+    # it, so `<=` also catches partial dates that may be on the same day.
+    if (any(incomplete_date <= first_date)) {
+      return(times[NA_integer_])
+    }
+  }
+  times[idx_first]
+}

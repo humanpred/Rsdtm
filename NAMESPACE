@@ -60,8 +60,7 @@ importFrom(dplyr,
 )
 importFrom(lubridate,
   format_ISO8601,
-  is.POSIXt,
-  ymd_hms
+  is.POSIXt
 )
 importFrom(rio,import)
 importFrom(tools,file_path_sans_ext)

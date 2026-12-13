@@ -2,5 +2,15 @@
 
 * Added `auto_supp` and `auto_dtc` arguments to `import_sdtm()`
 * Removed `merge_supp()` and related functions in favor of `metatools::combine_supp()`
+* `sdtm_first_dose()` and `sdtm_time_actual()` now read --DTC values as
+  date-times before comparing or subtracting them (behaviour change: the
+  results were wrong).  Previously the first dose was the smallest value as
+  text (so a blank value won and the result was `NA`), and
+  `sdtm_time_actual()` dropped the time of day.  Only values with a complete
+  date and a time to at least the minute are used; blank values are ignored,
+  and date-only or partial values give `NA` instead of a made-up time
+  (including Date columns).  `sdtm_time_actual()` reads values without a UTC
+  offset in `tz`, now UTC by default instead of the session's time zone, and
+  gives a clear error when `ref_col` is missing.
 * `pattern_ISO8601_timezone()` (and the patterns and checks built on it) now
   accept the UTC offsets +10 and -10, which were wrongly rejected.

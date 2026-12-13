@@ -5,13 +5,20 @@
 #'   point.
 #' @param dtc_col_pattern The regex to use to select columns to use for actual
 #'   time generation.  The regex will also be used to modify the name.
-#' @param units The units to report the actual time in (passed to \code{as.numeric}).
-#' @param tz The time zone for difftime (default is used if \code{is.null(tz)}).
+#' @param units The units to report the actual time in (passed to
+#'   \code{as.numeric()} for a \code{difftime}, for example "hours", "mins",
+#'   or "days").
+#' @param tz The time zone used to read date-times without a UTC offset (UTC
+#'   if \code{is.null(tz)}).
 #' @param ... Passed to methods.
 #' @return \code{x} with new columns matching \code{dtc_col_pattern} named
 #'   \code{gsub(pattern=dtc_col_pattern, replacement=paste0("actual_", units),
 #'   names(x))} The new columns will have the actual time in numerical values
 #'   matching the \code{units}.
+#' @details Character values are read as date-times before the difference is
+#'   taken.  Only values with a complete date and a time to at least the minute
+#'   are used; blank, missing, date-only, and partial values (and Date columns)
+#'   give \code{NA} rather than a made-up time.
 #' @family Date management and conversion
 #' @export
 sdtm_time_actual <- function(x, ...) {
@@ -29,15 +36,18 @@ sdtm_time_actual.list <- function(x, ...) {
 #' @rdname sdtm_time_actual
 #' @export
 sdtm_time_actual.data.frame <- function(x, ref_col="DTC_first_dose", dtc_col_pattern="DTC$", units="hours", tz=NULL, ...) {
+  if (!(ref_col %in% names(x))) {
+    stop("`ref_col` (", ref_col, ") is not a column in `x`")
+  }
+  if (is.null(tz)) {
+    tz <- "UTC"
+  }
+  time_ref <- dtc_complete_to_datetime(x[[ref_col]], tz=tz)
   dtc_cols <- grep(pattern=dtc_col_pattern, x=names(x), value=TRUE)
   for (current_name in dtc_cols) {
     new_name <- gsub(pattern=dtc_col_pattern, replacement=paste0("actual_", units), x=current_name)
-    if (is.null(tz)) {
-      x[[new_name]] <- difftime(time1=x[[current_name]], time2=x[[ref_col]])
-    } else {
-      x[[new_name]] <- difftime(time1=x[[current_name]], time2=x[[ref_col]], tz=tz)
-    }
-    x[[new_name]] <- as.numeric(x[[new_name]], units=units)
+    time_current <- dtc_complete_to_datetime(x[[current_name]], tz=tz)
+    x[[new_name]] <- as.numeric(difftime(time1=time_current, time2=time_ref), units=units)
   }
   x
 }
