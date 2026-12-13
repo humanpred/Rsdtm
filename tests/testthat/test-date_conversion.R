@@ -154,14 +154,19 @@ test_that("dtc_complete_to_datetime keeps only complete date-times", {
   expect_equal(dtc_complete_to_datetime(character()), as.POSIXct(numeric(), origin = "1970-01-01", tz = "UTC"))
   expect_equal(dtc_complete_to_datetime(NA_character_), as.POSIXct(NA_real_, tz = "UTC"))
   expect_equal(dtc_complete_to_datetime(as.Date("2015-04-13")), as.POSIXct(NA_real_, tz = "UTC"))
+  expect_error(dtc_complete_to_datetime(5), regexp = "Invalid input class: numeric")
+})
+
+test_that("dtc_complete_to_datetime reads values without an offset in tz", {
+  skip_if_no_time_zone("America/New_York")
   expect_equal(
     dtc_complete_to_datetime("2015-04-13T08:00", tz = "America/New_York"),
     as.POSIXct("2015-04-13 08:00", tz = "America/New_York")
   )
-  expect_error(dtc_complete_to_datetime(5), regexp = "Invalid input class: numeric")
 })
 
 test_that("dateany_to_date and make_dy keep the date of a date-time in its own time zone", {
+  skip_if_no_time_zone(c("America/New_York", "Asia/Tokyo"))
   late_ny <- as.POSIXct("2022-01-02 22:00", tz = "America/New_York")
   early_tokyo <- as.POSIXct("2022-01-02 01:00", tz = "Asia/Tokyo")
   expect_equal(dateany_to_date(late_ny), as.Date("2022-01-02"))
@@ -185,6 +190,12 @@ test_that("sdtm_dtc_to_datetime data.frame and list methods pass arguments on", 
     regexp = "1 failed to parse"
   )
   expect_equal(ret_truncated$XXDTC, as.POSIXct(c("2020-01-02 03:04", NA), tz = "UTC"))
+  expect_equal(sdtm_dtc_to_datetime(d)$XXORRES, c("A", "A"))
+})
+
+test_that("sdtm_dtc_to_datetime data.frame and list methods pass tz on", {
+  skip_if_no_time_zone("America/New_York")
+  d <- data.frame(XXDTC = c("2020-01-02T03:04", "2020-01-02T03"), XXORRES = "A")
   expect_equal(
     sdtm_dtc_to_datetime(d, tz = "America/New_York")$XXDTC,
     as.POSIXct(c("2020-01-02 03:04", "2020-01-02 03:00"), tz = "America/New_York")
@@ -193,7 +204,6 @@ test_that("sdtm_dtc_to_datetime data.frame and list methods pass arguments on", 
     sdtm_dtc_to_datetime(list(XX = d), tz = "America/New_York")$XX$XXDTC,
     as.POSIXct(c("2020-01-02 03:04", "2020-01-02 03:00"), tz = "America/New_York")
   )
-  expect_equal(sdtm_dtc_to_datetime(d)$XXORRES, c("A", "A"))
 })
 
 test_that("import_sdtm sends ... to rio::import only, also with auto_dtc", {

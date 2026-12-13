@@ -20,6 +20,7 @@ test_that("sdtm_time_actual works with the output of sdtm_first_dose", {
 })
 
 test_that("sdtm_time_actual uses tz for values without a UTC offset", {
+  skip_if_no_time_zone("America/New_York")
   # Clocks in New York moved forward by one hour at 02:00 on 2015-03-08
   d <- data.frame(PCDTC = "2015-03-08T12:00", DTC_first_dose = "2015-03-08T00:00")
   expect_equal(sdtm_time_actual(d)$PCactual_hours, 12)
