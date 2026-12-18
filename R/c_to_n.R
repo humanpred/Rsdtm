@@ -111,7 +111,7 @@ c_to_n.data.frame <- function(x, ..., verbose=TRUE) {
     if (verbose) {
       message("Converting column ", current_character, " to ", current_numeric)
     }
-    x[[current_numeric]] <- c_to_n(x[[current_character]])
+    x[[current_numeric]] <- c_to_n(x[[current_character]], ...)
   }
   x
 }

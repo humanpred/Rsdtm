@@ -35,36 +35,44 @@ so it is used as `truncated - 3` for dates.}
 \item{date_col_pattern}{A regex to search column names for dates to convert.}
 }
 \value{
-The data with the date converted.  Note that all dates will be
-  returned as POSIXct objects, so partial dates will appear as the
+The data with the date converted.  A vector (or column) whose
+  values are all complete dates (\code{YYYY-MM-DD}), blank, or missing is
+  returned as a Date vector, so an all-blank column gives a Date vector of
+  \code{NA}.  Any other vector is returned as POSIXct (in UTC unless \code{tz} is
+  given in \code{...}), and the parts of a value that are missing are filled in
+  with their lowest value: a partial date such as \code{"2020-04"} becomes
+  midnight on the first day of the month, an hour-only time such as
+  \code{"2020-04-02T03"} becomes 03:00:00, and the unknown time written by
+  \code{generate_dtc()} (\code{"2020-04-02TUN:UN:UN"}) becomes midnight.  Values that
+  cannot be read become \code{NA} with a warning from lubridate.
 }
 \description{
 Convert the character representation of the date in an original SDTM dataset
 to a POSIXct object.
 }
 \seealso{
-Other Date management and conversion: 
-\code{\link{dateany_to_date}()},
-\code{\link{generate_dtc}()},
-\code{\link{is_ISO8601_calendar_date}()},
-\code{\link{is_ISO8601_calendar_datetime}()},
-\code{\link{is_ISO8601_ordinal_datetime}()},
-\code{\link{is_ISO8601_time}()},
-\code{\link{is_ISO8601_timezone}()},
-\code{\link{is_ISO8601_week_datetime}()},
-\code{\link{make_dy}()},
-\code{\link{pattern_ISO8601_any_date}()},
-\code{\link{pattern_ISO8601_any_datetime}()},
-\code{\link{pattern_ISO8601_calendar_date}()},
-\code{\link{pattern_ISO8601_calendar_datetime}()},
-\code{\link{pattern_ISO8601_calendar_year}()},
-\code{\link{pattern_ISO8601_ordinal_date}()},
-\code{\link{pattern_ISO8601_ordinal_datetime}()},
-\code{\link{pattern_ISO8601_time}()},
-\code{\link{pattern_ISO8601_timezone}()},
-\code{\link{pattern_ISO8601_week_date}()},
-\code{\link{pattern_ISO8601_week_datetime}()},
-\code{\link{sdtm_first_dose}()},
-\code{\link{sdtm_time_actual}()}
+Other Date management and conversion:
+\code{\link[=dateany_to_date]{dateany_to_date()}},
+\code{\link[=generate_dtc]{generate_dtc()}},
+\code{\link[=is_ISO8601_calendar_date]{is_ISO8601_calendar_date()}},
+\code{\link[=is_ISO8601_calendar_datetime]{is_ISO8601_calendar_datetime()}},
+\code{\link[=is_ISO8601_ordinal_datetime]{is_ISO8601_ordinal_datetime()}},
+\code{\link[=is_ISO8601_time]{is_ISO8601_time()}},
+\code{\link[=is_ISO8601_timezone]{is_ISO8601_timezone()}},
+\code{\link[=is_ISO8601_week_datetime]{is_ISO8601_week_datetime()}},
+\code{\link[=make_dy]{make_dy()}},
+\code{\link[=pattern_ISO8601_any_date]{pattern_ISO8601_any_date()}},
+\code{\link[=pattern_ISO8601_any_datetime]{pattern_ISO8601_any_datetime()}},
+\code{\link[=pattern_ISO8601_calendar_date]{pattern_ISO8601_calendar_date()}},
+\code{\link[=pattern_ISO8601_calendar_datetime]{pattern_ISO8601_calendar_datetime()}},
+\code{\link[=pattern_ISO8601_calendar_year]{pattern_ISO8601_calendar_year()}},
+\code{\link[=pattern_ISO8601_ordinal_date]{pattern_ISO8601_ordinal_date()}},
+\code{\link[=pattern_ISO8601_ordinal_datetime]{pattern_ISO8601_ordinal_datetime()}},
+\code{\link[=pattern_ISO8601_time]{pattern_ISO8601_time()}},
+\code{\link[=pattern_ISO8601_timezone]{pattern_ISO8601_timezone()}},
+\code{\link[=pattern_ISO8601_week_date]{pattern_ISO8601_week_date()}},
+\code{\link[=pattern_ISO8601_week_datetime]{pattern_ISO8601_week_datetime()}},
+\code{\link[=sdtm_first_dose]{sdtm_first_dose()}},
+\code{\link[=sdtm_time_actual]{sdtm_time_actual()}}
 }
 \concept{Date management and conversion}

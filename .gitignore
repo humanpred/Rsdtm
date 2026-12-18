@@ -2,3 +2,4 @@
 .Rhistory
 .RData
 docs
+tests/testthat/_problems/

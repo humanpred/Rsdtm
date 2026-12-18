@@ -30,9 +30,14 @@ point.}
 \item{dtc_col_pattern}{The regex to use to select columns to use for actual
 time generation.  The regex will also be used to modify the name.}
 
-\item{units}{The units to report the actual time in (passed to \code{as.numeric}).}
+\item{units}{The units to report the actual time in (passed to
+\code{as.numeric()} for a \code{difftime}, for example \code{"hours"},
+\code{"mins"}, or \code{"days"}).}
 
-\item{tz}{The time zone for difftime (default is used if \code{is.null(tz)}).}
+\item{tz}{The time zone used to read date-times without a UTC offset (UTC
+if \code{is.null(tz)}).  Use the same \code{tz} as in
+\code{sdtm_first_dose()} when its result is the reference column.  A
+column that is already a date-time keeps its own instants.}
 }
 \value{
 \code{x} with new columns matching \code{dtc_col_pattern} named
@@ -43,29 +48,38 @@ time generation.  The regex will also be used to modify the name.}
 \description{
 Generate actual times from dates and times
 }
+\details{
+Character values are read as date-times before the difference is
+  taken.  Only values with a complete date and a time to at least the minute
+  are used; blank, missing, date-only, and partial values (and Date columns)
+  give \code{NA} rather than a made-up time.  A value without a UTC offset
+  is read as a local time in \code{tz}; a local time that does not exist
+  there (the hour skipped when clocks move forward) is \code{NA} with a
+  warning.
+}
 \seealso{
-Other Date management and conversion: 
-\code{\link{dateany_to_date}()},
-\code{\link{generate_dtc}()},
-\code{\link{is_ISO8601_calendar_date}()},
-\code{\link{is_ISO8601_calendar_datetime}()},
-\code{\link{is_ISO8601_ordinal_datetime}()},
-\code{\link{is_ISO8601_time}()},
-\code{\link{is_ISO8601_timezone}()},
-\code{\link{is_ISO8601_week_datetime}()},
-\code{\link{make_dy}()},
-\code{\link{pattern_ISO8601_any_date}()},
-\code{\link{pattern_ISO8601_any_datetime}()},
-\code{\link{pattern_ISO8601_calendar_date}()},
-\code{\link{pattern_ISO8601_calendar_datetime}()},
-\code{\link{pattern_ISO8601_calendar_year}()},
-\code{\link{pattern_ISO8601_ordinal_date}()},
-\code{\link{pattern_ISO8601_ordinal_datetime}()},
-\code{\link{pattern_ISO8601_time}()},
-\code{\link{pattern_ISO8601_timezone}()},
-\code{\link{pattern_ISO8601_week_date}()},
-\code{\link{pattern_ISO8601_week_datetime}()},
-\code{\link{sdtm_dtc_to_datetime}()},
-\code{\link{sdtm_first_dose}()}
+Other Date management and conversion:
+\code{\link[=dateany_to_date]{dateany_to_date()}},
+\code{\link[=generate_dtc]{generate_dtc()}},
+\code{\link[=is_ISO8601_calendar_date]{is_ISO8601_calendar_date()}},
+\code{\link[=is_ISO8601_calendar_datetime]{is_ISO8601_calendar_datetime()}},
+\code{\link[=is_ISO8601_ordinal_datetime]{is_ISO8601_ordinal_datetime()}},
+\code{\link[=is_ISO8601_time]{is_ISO8601_time()}},
+\code{\link[=is_ISO8601_timezone]{is_ISO8601_timezone()}},
+\code{\link[=is_ISO8601_week_datetime]{is_ISO8601_week_datetime()}},
+\code{\link[=make_dy]{make_dy()}},
+\code{\link[=pattern_ISO8601_any_date]{pattern_ISO8601_any_date()}},
+\code{\link[=pattern_ISO8601_any_datetime]{pattern_ISO8601_any_datetime()}},
+\code{\link[=pattern_ISO8601_calendar_date]{pattern_ISO8601_calendar_date()}},
+\code{\link[=pattern_ISO8601_calendar_datetime]{pattern_ISO8601_calendar_datetime()}},
+\code{\link[=pattern_ISO8601_calendar_year]{pattern_ISO8601_calendar_year()}},
+\code{\link[=pattern_ISO8601_ordinal_date]{pattern_ISO8601_ordinal_date()}},
+\code{\link[=pattern_ISO8601_ordinal_datetime]{pattern_ISO8601_ordinal_datetime()}},
+\code{\link[=pattern_ISO8601_time]{pattern_ISO8601_time()}},
+\code{\link[=pattern_ISO8601_timezone]{pattern_ISO8601_timezone()}},
+\code{\link[=pattern_ISO8601_week_date]{pattern_ISO8601_week_date()}},
+\code{\link[=pattern_ISO8601_week_datetime]{pattern_ISO8601_week_datetime()}},
+\code{\link[=sdtm_dtc_to_datetime]{sdtm_dtc_to_datetime()}},
+\code{\link[=sdtm_first_dose]{sdtm_first_dose()}}
 }
 \concept{Date management and conversion}
