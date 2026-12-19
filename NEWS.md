@@ -42,3 +42,44 @@
   together.
 * `pattern_ISO8601_timezone()` (and the patterns and checks built on it) now
   accept the UTC offsets +10 and -10, which were wrongly rejected.
+* `scale_x_VISITDY()` breaks are now returned in data space rather than
+  transformed space, fixing duplicate ticks at day -1, dropped day 1 breaks,
+  and shifted weekly ticks; `VISITDY_transform()` and `VISITDY_inverse()`
+  now preserve fractional values and return `numeric` for empty or all-`NA`
+  input; and `scale_x_VISITDY()` no longer errors on all-`NA` data.
+* `sdtm_first_dose()` and `sdtm_time_actual()` no longer lose high-precision
+  sub-second values that round across a minute boundary, warn on ambiguous
+  local date-times during fall-back DST transitions, treat invalid leading
+  partial dates (such as month 13 or February 30) as unknown in
+  `sdtm_first_dose()`, and accept all-`NA` logical `--DTC` columns.
+* `sdtm_dtc_to_datetime()` now supports factor and all-`NA` logical inputs.
+* `make_dy()` now always returns an integer vector, including for empty
+  inputs or an all-`NA` reference date.
+* `generate_dtc()` now accepts factor and all-`NA` logical inputs and limits
+  its early-hour check to zero-padded times on rows where `datetime` is `NA`.
+* `pattern_ISO8601_time()` and `pattern_ISO8601_timezone()` no longer match a
+  literal backslash as a decimal mark or UTC offset sign;
+  `pattern_ISO8601_time(timezone = FALSE)` now retains hour-only times at
+  `truncated >= 2`; `pattern_ISO8601_any_date()` and
+  `pattern_ISO8601_any_datetime()` no longer match year-only dates below
+  their precision level and validate `truncated` bounds; and
+  `pattern_ISO8601_time()` documents that hour-only times always require a
+  leading `"T"`.
+* `standardize_sdtm_id()` now preserves bridge columns across chained `id`
+  tables, validates that `USUBJID` starts with `STUDYID` plus `sep_usubjid`
+  when deriving `SUBJID` (raising `rsdtm_error_invalid_usubjid` otherwise),
+  handles factor ID columns, and handles 0-row inputs with character ID
+  columns.
+* `import_sdtm(auto_supp = TRUE)` no longer errors when no files are
+  imported; `import_sdtm_dir()` now errors on duplicate domains within the
+  same extension even when earlier extensions in `extension_choice` match no
+  files; and `import_sdtm()` documentation now matches its named-list return
+  value for single-file imports.
+* `detect_domain()` now rejects non-data-frame inputs even when they contain
+  a `RELID` element and validates that `filename` is a non-empty character
+  scalar (raising `rsdtm_error_no_domain` otherwise).
+* `simplify_sdtm_names()` now raises a classed error
+  (`rsdtm_error_simplify_sdtm_names`) when `DOMAIN` contains `NA` or more
+  than one domain value.
+* `c_to_n()` on data frames now excludes `--DTC` date/time columns from
+  numeric conversion and respects `verbose = FALSE` for all status messages.

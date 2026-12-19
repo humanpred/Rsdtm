@@ -38,7 +38,7 @@ rules.}
 
 \item{pattern_numeric}{A regular expression to detect numeric values.}
 
-\item{verbose}{Report detailed status of .}
+\item{verbose}{Report detailed status of the conversion?}
 }
 \value{
 For vectors, a numeric vector with `NA` at locations with non-numeric
@@ -76,8 +76,9 @@ Spaces at the beginning and end are removed with `trimws()`
 \item \code{c_to_n(logical)}: For logical vectors (only handles all-NA case).
 
 \item \code{c_to_n(data.frame)}: For data.frames and similar, finds columns matching the
-regular expression pattern `"^..(ST|OR).*C$"`.  data.frame method does not
-replace numeric columns that already exist.
+regular expression pattern `"^..(ST|OR).*C$"` (excluding date/time columns
+ending in `"DTC"`).  data.frame method does not replace numeric columns
+that already exist.
 
 }}
 \concept{Number management and conversion}

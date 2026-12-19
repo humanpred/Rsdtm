@@ -59,3 +59,30 @@ test_that("detect_domain errors have a class", {
     expect_error(detect_domain(current_x), class = "rsdtm_error_detect_domain")
   }
 })
+
+test_that("detect_domain rejects non-data.frame input including lists with RELID", {
+  expect_error(
+    detect_domain(list(RELID = 1)),
+    regexp = "is.data.frame(x) is not TRUE",
+    fixed = TRUE
+  )
+})
+
+test_that("detect_domain validates filename when falling back to filename detection", {
+  expect_error(
+    detect_domain(data.frame(a = 1), filename = character(0)),
+    class = "rsdtm_error_no_domain"
+  )
+  expect_error(
+    detect_domain(data.frame(a = 1), filename = NA_character_),
+    class = "rsdtm_error_no_domain"
+  )
+  expect_error(
+    detect_domain(data.frame(a = 1), filename = ""),
+    class = "rsdtm_error_no_domain"
+  )
+  expect_error(
+    detect_domain(data.frame(a = 1), filename = c("ae.xpt", "dm.xpt")),
+    class = "rsdtm_error_no_domain"
+  )
+})

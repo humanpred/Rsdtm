@@ -29,9 +29,9 @@ import_sdtm_file(path, return_type = c("data.frame", "list"), ...)
 \item{path}{The path to the directory or file.}
 
 \item{extension_choice}{What file extension(s) should be searched for within
-the directory?  (If more than one file with the same extension exists, the
-first extension in \code{extension_choice} with a usable file will be used,
-and a warning will be given for subsequent files.}
+the directory?  If a domain exists with more than one extension, the first
+extension in \code{extension_choice} with a usable file will be used, and a
+warning will be given for subsequent files.}
 
 \item{ignore_case}{Passed to \code{list.files} when loading a directory.}
 
@@ -45,14 +45,17 @@ and remove the --SUPP data from the returned list of data.frames.}
 \item{ignore_filename}{A vector of filenames not to load (case sensitive,
 filename only excluding directory name)}
 
-\item{return_type}{When loading a single file, what type of output should be
-provided?}
+\item{return_type}{When loading a single file with \code{import_sdtm_file()},
+what type of output should be provided (\code{"data.frame"} or
+\code{"list"})?}
 }
 \value{
-If a directory or a vector of files is given in \code{path}, a list
-  of data.frames; the names of the list will be the uppercase basename of the
-  file without the extension.  If a single file is given in \code{path}, a
-  data.frame.
+For \code{import_sdtm()} and \code{import_sdtm_dir()}, a named list
+  of data.frames (including when a single file is given in \code{path}); the
+  names of the list are the detected SDTM domain names.  For
+  \code{import_sdtm_file()}, a data.frame (when
+  \code{return_type = "data.frame"}, the default) or a single-element named
+  list (when \code{return_type = "list"}).
 }
 \description{
 Import an SDTM or ADaM file or directory of files

@@ -10,12 +10,45 @@
 #' @export
 #' @importFrom dplyr rename_all
 simplify_sdtm_names <- function(x) {
-  drop_domain <- function(y, domain) {
-    mask_drop <- substr(y, 1, 2) == domain
-    if (any(mask_drop)) {
-      y[mask_drop] <- substr(y[mask_drop], 3, 1000)
-    }
-    y
+  if (!("DOMAIN" %in% names(x)) || nrow(x) == 0) {
+    return(x)
   }
-  rename_all(.tbl=x, .funs=drop_domain, domain=unique(x$DOMAIN))
+  if (any(is.na(x$DOMAIN))) {
+    stop(
+      structure(
+        class=c("rsdtm_error_simplify_sdtm_names", "error", "condition"),
+        list(
+          message="DOMAIN must not contain NA values.",
+          call=sys.call()
+        )
+      )
+    )
+  }
+  domains <- unique(as.character(x$DOMAIN))
+  if (length(domains) != 1) {
+    stop(
+      structure(
+        class=c("rsdtm_error_simplify_sdtm_names", "error", "condition"),
+        list(
+          message=paste0(
+            "x must contain a single DOMAIN value, found: ",
+            paste(domains, collapse=", ")
+          ),
+          call=sys.call()
+        )
+      )
+    )
+  }
+  dplyr::rename_all(.tbl=x, .funs=simplify_sdtm_drop_domain, domain=domains)
+}
+
+#' Strip a domain prefix from column names
+#' @noRd
+simplify_sdtm_drop_domain <- function(y, domain) {
+  prefix_len <- nchar(domain)
+  mask_drop <- substr(y, 1, prefix_len) == domain
+  if (any(mask_drop)) {
+    y[mask_drop] <- substr(y[mask_drop], prefix_len + 1L, nchar(y[mask_drop]))
+  }
+  y
 }

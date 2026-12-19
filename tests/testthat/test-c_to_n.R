@@ -97,3 +97,26 @@ test_that("c_to_n.data.frame passes arguments on to the column method", {
   ret <- suppressMessages(c_to_n(d, pattern_numeric = "^1$"))
   expect_equal(ret$LBSTRESN, c(1, NA))
 })
+
+test_that("c_to_n.data.frame ignores --DTC columns", {
+  expect_identical(c_to_n(sdtm_example_theoph_ex, verbose = FALSE), sdtm_example_theoph_ex)
+  expect_false("AESTDTN" %in% names(c_to_n(sdtm_example_dataverse_ae, verbose = FALSE)))
+
+  d_dt <- data.frame(
+    EXSTDTC = as.POSIXct("2020-01-01 08:00:00", tz = "UTC"),
+    LBSTRESC = "1.5"
+  )
+  res_dt <- c_to_n(d_dt, verbose = FALSE)
+  expect_identical(names(res_dt), c("EXSTDTC", "LBSTRESC", "LBSTRESN"))
+  expect_identical(res_dt$LBSTRESN, 1.5)
+})
+
+test_that("c_to_n.data.frame(verbose = FALSE) suppresses all messages", {
+  d <- data.frame(LBSTRESC = "1", EGSTRESC = "2", EGSTRESN = 2)
+  expect_no_message(res <- c_to_n(d, verbose = FALSE))
+  expect_identical(res$LBSTRESN, 1)
+  expect_identical(res$EGSTRESN, 2)
+
+  expect_no_message(res2 <- c_to_n(data.frame(LBSTRESC = "1"), verbose = FALSE))
+  expect_identical(res2$LBSTRESN, 1)
+})

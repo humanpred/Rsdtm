@@ -100,3 +100,57 @@ test_that("standardize_sdtm_id errors", {
     regexp="NA not allowed in STUDYID"
   )
 })
+
+test_that("standardize_sdtm_id merges chained id tables without dropping bridge columns", {
+  res <- standardize_sdtm_id(
+    data = data.frame(RANDID = "R1", VAL = 1),
+    id = list(
+      data.frame(RANDID = "R1", SCRNID = "S1"),
+      data.frame(SCRNID = "S1", SUBJID = "001")
+    ),
+    studyid = "S1"
+  )
+  expect_identical(
+    res,
+    data.frame(STUDYID = "S1", USUBJID = "S1-001", SUBJID = "001", VAL = 1)
+  )
+})
+
+test_that("standardize_sdtm_id validates USUBJID prefix and handles factor IDs", {
+  expect_error(
+    standardize_sdtm_id(data.frame(STUDYID = "STUDY01", USUBJID = "SITE01-001")),
+    class = "rsdtm_error_invalid_usubjid"
+  )
+  expect_error(
+    standardize_sdtm_id(data.frame(STUDYID = "STUDY01", USUBJID = "001")),
+    class = "rsdtm_error_invalid_usubjid"
+  )
+  expect_identical(
+    standardize_sdtm_id(data.frame(STUDYID = factor("S1"), USUBJID = factor("S1-01"))),
+    standardize_sdtm_id(data.frame(STUDYID = "S1", USUBJID = "S1-01"))
+  )
+  expect_identical(
+    standardize_sdtm_id(data.frame(STUDYID = "S1", USUBJID = factor("S1-01"))),
+    standardize_sdtm_id(data.frame(STUDYID = "S1", USUBJID = "S1-01"))
+  )
+})
+
+test_that("standardize_sdtm_id handles 0-row data frames with character ID columns", {
+  expected_empty <- data.frame(
+    STUDYID = character(0),
+    USUBJID = character(0),
+    SUBJID = character(0)
+  )
+  expect_identical(
+    standardize_sdtm_id(data.frame(SUBJID = character(0)), studyid = "S1"),
+    expected_empty
+  )
+  expect_identical(
+    standardize_sdtm_id(data.frame(STUDYID = character(0), SUBJID = character(0))),
+    expected_empty
+  )
+  expect_identical(
+    standardize_sdtm_id(data.frame(USUBJID = character(0)), studyid = "S1"),
+    expected_empty
+  )
+})

@@ -51,4 +51,8 @@ test_that("make_param_label", {
     make_param_label(spec=c("B", "D"), param="A", unit="C", expect_single=FALSE),
     c("B A (C)", "D A (C)")
   )
+  expect_identical(
+    make_param_label(spec=character(0), param=character(0), unit=character(0), expect_single=FALSE),
+    character(0)
+  )
 })

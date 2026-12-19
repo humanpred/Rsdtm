@@ -59,3 +59,14 @@ test_that("sdtm_first_dose and sdtm_time_actual agree on tz", {
     sdtm_first_dose(ex, tz = "America/New_York")
   )
 })
+
+test_that("sdtm_time_actual accepts an all-NA logical --DTC column", {
+  ae <- data.frame(
+    AESTDTC = "2015-04-13T10:30",
+    AEENDTC = NA,
+    DTC_first_dose = "2015-04-13T08:00"
+  )
+  ret <- sdtm_time_actual(ae)
+  expect_identical(ret$AESTactual_hours, 2.5)
+  expect_identical(ret$AEENactual_hours, NA_real_)
+})
