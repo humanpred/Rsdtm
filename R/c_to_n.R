@@ -14,7 +14,7 @@ c_to_n <- function(x, ...)
 #' @describeIn c_to_n The main workhorse function of c_to_n
 #'
 #' @param pattern_numeric A regular expression to detect numeric values.
-#' @param verbose Report detailed status of .
+#' @param verbose Report detailed status of the conversion?
 #' @details The main workhorse function is c_to_n.character, and it will
 #'   recognize the following numeric types:
 #'
@@ -86,21 +86,25 @@ c_to_n.logical <- function(x, ...) {
 }
 
 #' @describeIn c_to_n For data.frames and similar, finds columns matching the
-#'   regular expression pattern `"^..(ST|OR).*C$"`.  data.frame method does not
-#'   replace numeric columns that already exist.
+#'   regular expression pattern `"^..(ST|OR).*C$"` (excluding date/time columns
+#'   ending in `"DTC"`).  data.frame method does not replace numeric columns
+#'   that already exist.
 #' @export
 c_to_n.data.frame <- function(x, ..., verbose=TRUE) {
   columns_named_c <- grep(pattern="^..(ST|OR).*C$", x=names(x), value=TRUE)
+  columns_named_c <- columns_named_c[!grepl(pattern="DTC$", x=columns_named_c)]
   columns_named_n <- grep(pattern="^..(ST|OR).*N$", x=names(x), value=TRUE)
   columns_prefix_c <- gsub(pattern="C$", replacement="", x=columns_named_c)
   columns_prefix_n <- gsub(pattern="N$", replacement="", x=columns_named_n)
   existing_n_columns <- intersect(columns_prefix_c, columns_prefix_n)
   prefixes_to_make_numeric <-
     if (length(existing_n_columns)) {
-      message(
-        "The following numeric columns already exist, not generating from the character equivalent: ",
-        paste0(existing_n_columns, "N", collapse=", ")
-      )
+      if (verbose) {
+        message(
+          "The following numeric columns already exist, not generating from the character equivalent: ",
+          paste0(existing_n_columns, "N", collapse=", ")
+        )
+      }
       setdiff(columns_prefix_c, columns_prefix_n)
     } else {
       columns_prefix_c
@@ -111,7 +115,7 @@ c_to_n.data.frame <- function(x, ..., verbose=TRUE) {
     if (verbose) {
       message("Converting column ", current_character, " to ", current_numeric)
     }
-    x[[current_numeric]] <- c_to_n(x[[current_character]], ...)
+    x[[current_numeric]] <- c_to_n(x[[current_character]], ..., verbose=verbose)
   }
   x
 }

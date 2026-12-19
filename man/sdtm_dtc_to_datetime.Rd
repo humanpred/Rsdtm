@@ -5,6 +5,8 @@
 \alias{sdtm_dtc_to_datetime.list}
 \alias{sdtm_dtc_to_datetime.Date}
 \alias{sdtm_dtc_to_datetime.POSIXt}
+\alias{sdtm_dtc_to_datetime.factor}
+\alias{sdtm_dtc_to_datetime.logical}
 \alias{sdtm_dtc_to_datetime.character}
 \alias{sdtm_dtc_to_datetime.data.frame}
 \title{Convert the character representation of the date in an original SDTM dataset
@@ -17,6 +19,10 @@ sdtm_dtc_to_datetime(x, ...)
 \method{sdtm_dtc_to_datetime}{Date}(x, ...)
 
 \method{sdtm_dtc_to_datetime}{POSIXt}(x, ...)
+
+\method{sdtm_dtc_to_datetime}{factor}(x, ...)
+
+\method{sdtm_dtc_to_datetime}{logical}(x, ...)
 
 \method{sdtm_dtc_to_datetime}{character}(x, truncated = 5, ...)
 

@@ -113,3 +113,9 @@ test_that("sdtm_first_dose and sdtm_time_actual read a factor as its text", {
   pc <- data.frame(PCDTC = factor("2015-04-13T10:30"), DTC_first_dose = factor("2015-04-13T08:00"))
   expect_equal(sdtm_time_actual(pc)$PCactual_hours, 2.5)
 })
+
+test_that("sdtm_first_dose accepts an all-NA logical --DTC column", {
+  ex <- data.frame(USUBJID = "A", EXTRT = "X", EXSTDTC = NA)
+  ret <- sdtm_first_dose(ex)
+  expect_equal(ret$DTC_first_dose, as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC"))
+})

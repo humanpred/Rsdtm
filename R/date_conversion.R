@@ -44,6 +44,21 @@ sdtm_dtc_to_datetime.POSIXt <- function(x, ...) {
 
 #' @rdname sdtm_dtc_to_datetime
 #' @export
+sdtm_dtc_to_datetime.factor <- function(x, ...) {
+  sdtm_dtc_to_datetime(as.character(x), ...)
+}
+
+#' @rdname sdtm_dtc_to_datetime
+#' @export
+sdtm_dtc_to_datetime.logical <- function(x, ...) {
+  if (!all(is.na(x))) {
+    stop("`x` must be all NA when logical")
+  }
+  sdtm_dtc_to_datetime(rep(NA_character_, length(x)), ...)
+}
+
+#' @rdname sdtm_dtc_to_datetime
+#' @export
 sdtm_dtc_to_datetime.character <- function(x, truncated=5, ...) {
   # Treat empty strings as NA
   x_current <- x
@@ -81,11 +96,12 @@ sdtm_dtc_to_datetime.data.frame <- function(x, date_col_pattern="DTC$", ...) {
 #' @details When times are not zero-padded (for example, "5:12" instead of
 #'   "05:12"), the probability that they are from a 12-hour clock instead of a
 #'   24-hour clock is increased.  To minimize the impact of this, when the
-#'   length of any time character string is 4 or 7 characters, times are less
-#'   than the `early_hour` will trigger an error under the assumption that
-#'   generally activities are not happening in the middle of the night.  If the
-#'   times are known to be accurate, setting `assume_24_hr_time=TRUE` will
-#'   prevent the error and simply pad the strings with zeros.
+#'   length of a time character string (for a row with `NA` `datetime`) is 4 or
+#'   7 characters, padded times less than the `early_hour` will trigger an error
+#'   under the assumption that generally activities are not happening in the
+#'   middle of the night.  If the times are known to be accurate, setting
+#'   `assume_24_hr_time=TRUE` will prevent the error and simply pad the strings
+#'   with zeros.
 #'
 #'   If a non-NA value is given for `datetime`, then values in `date` and `time`
 #'   will be ignored.
@@ -123,6 +139,10 @@ generate_dtc <- function(datetime=NULL, date=NULL, time=NULL, early_hour="05", a
   } else if (length(time) != length(date)) {
     stop("`date` and `time` must be the same length")
   }
+  # Convert factors and all-NA logical vectors to character before formatting
+  datetime <- coerce_factor_or_na_to_character(datetime)
+  date <- coerce_factor_or_na_to_character(date)
+  time <- coerce_factor_or_na_to_character(time)
   # Convert non-character objects to character
   if (!is.character(datetime)) {
     datetime <- lubridate::format_ISO8601(datetime, precision="ymdhms")
@@ -130,17 +150,14 @@ generate_dtc <- function(datetime=NULL, date=NULL, time=NULL, early_hour="05", a
   if (!is.character(date)) {
     date <- lubridate::format_ISO8601(date, precision="ymd")
   }
-  # Convert times that are not zero-padded to be zero-padded
-  if (any(nchar(time) %in% c(4, 7))) {
-    time <-
-      case_when(
-        nchar(time) %in% c(4, 7)~paste0("0", time),
-        TRUE~time
-      )
+  # Convert times that are not zero-padded to be zero-padded on rows where time is used
+  mask_pad <- is.na(datetime) & (nchar(time) %in% c(4, 7))
+  if (any(mask_pad)) {
+    time[mask_pad] <- paste0("0", time[mask_pad])
     if (!assume_24_hr_time) {
-      # Check that times are not too early in the morning which may indicate that
-      # times are not from a 24-hour clock.
-      hour <- substr(time, 1, 2)
+      # Check that padded times are not too early in the morning, which may
+      # indicate a 12-hour clock rather than a 24-hour clock.
+      hour <- substr(time[mask_pad], 1, 2)
       if (any(!is.na(hour) & hour < early_hour)) {
         stop(
           "Some times appear to be very early in the morning (before ", early_hour,
@@ -246,13 +263,20 @@ make_dy <- function(dates, refdt) {
   dates <- dateany_to_date(dates)
   refdt <- dateany_to_date(refdt)
   ady_raw <- as.integer(dates) - as.integer(refdt)
-  ady <-
-    ifelse(
-      ady_raw < 0,
-      ady_raw,
-      ady_raw + 1L
-    )
-  ady
+  ady_raw + (ady_raw >= 0L)
+}
+
+#' Coerce factor or all-NA logical vectors to character, leaving other types
+#' unchanged
+#' @noRd
+coerce_factor_or_na_to_character <- function(x) {
+  if (is.factor(x)) {
+    as.character(x)
+  } else if (is.logical(x) && all(is.na(x))) {
+    rep(NA_character_, length(x))
+  } else {
+    x
+  }
 }
 
 #' Convert --DTC values to POSIXct, keeping only complete date-times
@@ -275,8 +299,8 @@ dtc_complete_to_datetime <- function(x, tz = "UTC") {
   }
   if (inherits(x, "Date")) {
     x <- format(x, "%Y-%m-%d")
-  } else if (is.factor(x)) {
-    x <- as.character(x)
+  } else {
+    x <- coerce_factor_or_na_to_character(x)
   }
   if (!is.character(x)) {
     stop("Invalid input class: ", paste(class(x), collapse = ", "))
@@ -317,32 +341,59 @@ dtc_complete_to_seconds <- function(x, tz) {
   part_fraction <- sub(pattern_parts, "\\3", x, perl = TRUE)
   part_offset <- sub(pattern_parts, "\\4", x, perl = TRUE)
   part_second[part_second %in% ""] <- "00"
-  local_text <-
-    paste0(
-      part_minute, ":", part_second,
-      ifelse(part_fraction %in% "", "", paste0(".", part_fraction))
-    )
-  format_local <- "%Y-%m-%dT%H:%M:%OS"
+  whole_text <- paste0(part_minute, ":", part_second)
+  fraction_seconds <- rep(0, length(x))
+  has_fraction <- !(part_fraction %in% "")
+  if (any(has_fraction)) {
+    fraction_seconds[has_fraction] <- as.numeric(paste0("0.", part_fraction[has_fraction]))
+  }
+  format_whole <- "%Y-%m-%dT%H:%M:%S"
   has_offset <- !(part_offset %in% "")
   ret <- rep(NA_real_, length(x))
   if (any(!has_offset)) {
-    parsed_local <- lubridate::fast_strptime(local_text[!has_offset], format = format_local, tz = tz, lt = FALSE)
+    parsed_whole <- lubridate::fast_strptime(whole_text[!has_offset], format = format_whole, tz = tz, lt = FALSE)
     # A local time that does not exist in tz is NA on some platforms and moved
     # by the skipped hour on others; it does not format back to itself.
-    round_trip <- format(parsed_local, "%Y-%m-%dT%H:%M", tz = tz)
+    round_trip <- format(parsed_whole, "%Y-%m-%dT%H:%M", tz = tz)
     exists_local <- !is.na(round_trip) & round_trip == part_minute[!has_offset]
-    ret[!has_offset] <- ifelse(exists_local, as.numeric(parsed_local), NA_real_)
+    local_seconds <- rep(NA_real_, sum(!has_offset))
+    if (any(exists_local)) {
+      parsed_valid <- parsed_whole[exists_local]
+      local_seconds[exists_local] <- as.numeric(parsed_valid) + fraction_seconds[!has_offset][exists_local]
+      minute_valid <- part_minute[!has_offset][exists_local]
+      ambiguous_valid <- rep(FALSE, length(parsed_valid))
+      for (shift_sec in c(-3600, -1800, 1800, 3600)) {
+        shifted_text <- format(parsed_valid + shift_sec, "%Y-%m-%dT%H:%M", tz = tz)
+        ambiguous_valid <- ambiguous_valid | (!is.na(shifted_text) & shifted_text == minute_valid)
+      }
+      if (any(ambiguous_valid)) {
+        warning(
+          "Some date-times are ambiguous in the time zone ", tz,
+          " (for example the hour repeated when clocks move back): ",
+          paste0('"', unique(x[!has_offset][exists_local][ambiguous_valid]), '"', collapse = ", ")
+        )
+      }
+    }
+    ret[!has_offset] <- local_seconds
   }
   if (any(has_offset)) {
     offset <- part_offset[has_offset]
-    offset_sign <- ifelse(startsWith(offset, "-"), -1, 1)
-    offset_hour <- as.numeric(ifelse(offset %in% "Z", "0", substr(offset, 2, 3)))
-    offset_minute <- as.numeric(ifelse(nchar(offset) == 6, substr(offset, 5, 6), "0"))
+    offset_sign <- rep(1, length(offset))
+    offset_sign[startsWith(offset, "-")] <- -1
+    offset_hour <- rep(0, length(offset))
+    mask_non_z <- !(offset %in% "Z")
+    if (any(mask_non_z)) {
+      offset_hour[mask_non_z] <- as.numeric(substr(offset[mask_non_z], 2, 3))
+    }
+    offset_minute <- rep(0, length(offset))
+    mask_offset_min <- nchar(offset) == 6
+    if (any(mask_offset_min)) {
+      offset_minute[mask_offset_min] <- as.numeric(substr(offset[mask_offset_min], 5, 6))
+    }
     offset_seconds <- offset_sign * (offset_hour * 3600 + offset_minute * 60)
     # The local time is read as if it were UTC, then the offset is removed
-    ret[has_offset] <-
-      as.numeric(lubridate::fast_strptime(local_text[has_offset], format = format_local, tz = "UTC", lt = FALSE)) -
-      offset_seconds
+    parsed_utc <- lubridate::fast_strptime(whole_text[has_offset], format = format_whole, tz = "UTC", lt = FALSE)
+    ret[has_offset] <- as.numeric(parsed_utc) + fraction_seconds[has_offset] - offset_seconds
   }
   if (any(is.na(ret))) {
     warning(
@@ -370,8 +421,8 @@ dtc_complete_to_seconds <- function(x, tz) {
 dtc_first_datetime <- function(x, tz = "UTC") {
   if (inherits(x, "Date")) {
     x <- format(x, "%Y-%m-%d")
-  } else if (is.factor(x)) {
-    x <- as.character(x)
+  } else {
+    x <- coerce_factor_or_na_to_character(x)
   }
   times <- dtc_complete_to_datetime(x, tz = tz)
   if (all(is.na(times))) {
@@ -381,20 +432,36 @@ dtc_first_datetime <- function(x, tz = "UTC") {
   if (is.character(x)) {
     x <- trimws(x)
     incomplete <- is.na(times) & !is.na(x) & !(x %in% "")
-    # The leading year, year-month, or year-month-day
-    date_match <- regexpr("^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?", x[incomplete])
-    if (any(date_match < 0)) {
-      # Text without a date (such as "UNK") could be the earliest dose
-      return(times[NA_integer_])
-    }
-    incomplete_date <- substr(x[incomplete], 1, attr(date_match, "match.length"))
-    # The date as written, so a value with a UTC offset keeps its own date
-    first_date <- substr(x[idx_first], 1, 10)
-    if (!all(dtc_date_part_after(incomplete_date, first_date))) {
-      return(times[NA_integer_])
+    if (any(incomplete)) {
+      # The leading year, year-month, or year-month-day
+      date_match <- regexpr("^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?", x[incomplete])
+      if (any(date_match < 0)) {
+        # Text without a date (such as "UNK") could be the earliest dose
+        return(times[NA_integer_])
+      }
+      incomplete_date <- substr(x[incomplete], 1, attr(date_match, "match.length"))
+      if (!all(dtc_is_valid_partial_date(incomplete_date))) {
+        return(times[NA_integer_])
+      }
+      # The date as written, so a value with a UTC offset keeps its own date
+      first_date <- substr(x[idx_first], 1, 10)
+      if (!all(dtc_date_part_after(incomplete_date, first_date))) {
+        return(times[NA_integer_])
+      }
     }
   }
   times[idx_first]
+}
+
+#' Check whether partial calendar dates ("YYYY", "YYYY-MM", or "YYYY-MM-DD")
+#' represent valid calendar dates
+#' @noRd
+dtc_is_valid_partial_date <- function(date) {
+  n <- nchar(date)
+  full <- date
+  full[n == 4L] <- paste0(date[n == 4L], "-01-01")
+  full[n == 7L] <- paste0(date[n == 7L], "-01")
+  (n %in% c(4L, 7L, 10L)) & !is.na(base::as.Date(full, format = "%Y-%m-%d"))
 }
 
 #' Is a (possibly partial) date certainly after a complete date?
@@ -425,5 +492,10 @@ dtc_date_part_after <- function(date, first_date) {
 #' date is too short to have it
 #' @noRd
 dtc_date_number <- function(x, start) {
-  ifelse(nchar(x) >= start + 1, as.integer(substr(x, start, start + 1)), NA_integer_)
+  ret <- rep(NA_integer_, length(x))
+  has_part <- !is.na(x) & nchar(x) >= start + 1L
+  if (any(has_part)) {
+    ret[has_part] <- as.integer(substr(x[has_part], start, start + 1L))
+  }
+  ret
 }

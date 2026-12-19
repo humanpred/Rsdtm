@@ -219,6 +219,11 @@ pattern_ISO8601_datetime_builder <- function(truncated, ..., pattern_date_fun) {
 #' @family Date management and conversion
 #' @export
 pattern_ISO8601_any_date <- function(truncated=0, allow_before_year_1583=FALSE, pattern_time="", ...) {
+  stopifnot(is.numeric(truncated))
+  stopifnot(length(truncated) == 1)
+  stopifnot(!is.na(truncated))
+  stopifnot(truncated >= 0 & truncated <= 3)
+
   pattern_calendar <-
     pattern_ISO8601_date_builder(
       truncated=pmin(truncated, 1),
@@ -237,9 +242,10 @@ pattern_ISO8601_any_date <- function(truncated=0, allow_before_year_1583=FALSE, 
       pattern_day=pattern_ISO8601_week_day(),
       pattern_time=pattern_time
     )
+  # Ordinal dates have no month/week level; year-only is allowed at truncated >= 2 below
   pattern_ordinal <-
     pattern_ISO8601_date_builder(
-      truncated=pmin(truncated, 1),
+      truncated=0,
       pattern_year=NULL,
       pattern_day=pattern_ISO8601_ordinal_day(),
       pattern_time=pattern_time
@@ -321,11 +327,11 @@ pattern_ISO8601_week_date <- function(truncated=0, allow_before_year_1583=FALSE,
 #' @export
 pattern_ISO8601_ordinal_date <- function(truncated=0, allow_before_year_1583=FALSE, pattern_time="", ...) {
   truncated_prep <-
-    ifelse(
-      truncated == 1,
-      0,
+    if (length(truncated) == 1 && is.numeric(truncated) && !is.na(truncated) && truncated == 1) {
+      0
+    } else {
       truncated
-    )
+    }
   pattern_ISO8601_date_builder(
     truncated=truncated_prep,
     pattern_day=pattern_ISO8601_ordinal_day(),
@@ -465,7 +471,8 @@ pattern_ISO8601_ordinal_day <- function() {
 #' @param allow_leap_second Should leap seconds (61 seconds in a minute) be
 #'   allowed?
 #' @param require_T Require the "T" at the beginning of the time?  TRUE, FALSE,
-#'   or NA (optional)
+#'   or NA (optional).  Hour-only times (when \code{truncated >= 2}) always
+#'   require a leading "T" regardless of \code{require_T}.
 #' @param ... Passed to \code{pattern_ISO8601_timezone()}
 #' @family ISO8601 patterns
 #' @family Date management and conversion
@@ -498,7 +505,8 @@ pattern_ISO8601_time <- function(truncated=0,
 
   pattern_decimal_mark <- match.arg(pattern_decimal_mark, several.ok=TRUE)
   if (length(pattern_decimal_mark) > 1) {
-    pattern_decimal_mark <- paste0("[", paste0(pattern_decimal_mark, collapse=""), "]")
+    # Characters like "." are literal inside a bracket class; remove regex escapes
+    pattern_decimal_mark <- paste0("[", paste0(sub("\\", "", pattern_decimal_mark, fixed=TRUE), collapse=""), "]")
   }
 
   stopifnot(is.logical(timezone))
@@ -580,7 +588,7 @@ pattern_ISO8601_time <- function(truncated=0,
   } else {
     ret <-
       pattern_ISO8601_truncated_helper(
-        paste0(pattern_hour, pattern_minute_aug),
+        pattern_hour_aug,
         allow_truncation=truncated >= 3
       )
   }
@@ -605,8 +613,8 @@ pattern_ISO8601_time <- function(truncated=0,
 pattern_ISO8601_timezone <- function() {
   zulu <- "Z"
   zero <- "\\+00(?::00)?"
-  zero_with_minutes <- "[\\+-]00:(?:15|30|45)"
-  nonzero <- "[\\+-](?:0[1-9]|1[0-4])(?::(?:00|15|30|45))?"
+  zero_with_minutes <- "[+-]00:(?:15|30|45)"
+  nonzero <- "[+-](?:0[1-9]|1[0-4])(?::(?:00|15|30|45))?"
   paste0(
     "(",
     zulu, "|",
