@@ -273,19 +273,34 @@ test_that("dtc_complete_to_datetime gives NA with a warning for a local time tha
 })
 
 test_that("dtc_complete_to_datetime handles high-precision sub-second values and ambiguous fall-back hours", {
+  base_utc <- as.numeric(as.POSIXct("2020-04-02 08:59:59", tz = "UTC"))
   expect_no_warning(ret_utc <- dtc_complete_to_datetime("2020-04-02T08:59:59.9999999", tz = "UTC"))
-  expect_false(is.na(ret_utc))
-  expect_equal(ret_utc, as.POSIXct("2020-04-02 08:59:59", tz = "UTC") + 0.9999999, tolerance = 1e-7)
+  expect_identical(attr(ret_utc, "tzone"), "UTC")
+  expect_lt(abs(as.numeric(ret_utc) - (base_utc + 0.9999999)), 1e-6)
+  expect_equal(as.numeric(ret_utc) - base_utc, 0.9999999, tolerance = 1e-6)
+
+  expect_no_warning(ret_utc_us <- dtc_complete_to_datetime("2020-04-02T08:59:59.999999", tz = "UTC"))
+  expect_lt(abs(as.numeric(ret_utc_us) - (base_utc + 0.999999)), 1e-6)
+  expect_lt(as.numeric(ret_utc_us), base_utc + 1)
 
   skip_if_no_time_zone("America/New_York")
+  base_ny <- as.numeric(as.POSIXct("2020-04-02 08:59:59", tz = "America/New_York"))
   expect_no_warning(ret_ny <- dtc_complete_to_datetime("2020-04-02T08:59:59.9999999", tz = "America/New_York"))
-  expect_false(is.na(ret_ny))
+  expect_identical(attr(ret_ny, "tzone"), "America/New_York")
+  expect_lt(abs(as.numeric(ret_ny) - (base_ny + 0.9999999)), 1e-6)
+  expect_equal(as.numeric(ret_ny) - base_ny, 0.9999999, tolerance = 1e-6)
+
+  expect_no_warning(ret_ny_us <- dtc_complete_to_datetime("2020-04-02T08:59:59.999999", tz = "America/New_York"))
+  expect_lt(abs(as.numeric(ret_ny_us) - (base_ny + 0.999999)), 1e-6)
+  expect_lt(as.numeric(ret_ny_us), base_ny + 1)
+
   expect_warning(
     ret_ambig <- dtc_complete_to_datetime("2020-11-01T01:30", tz = "America/New_York"),
     regexp = 'Some date-times are ambiguous in the time zone America/New_York (for example the hour repeated when clocks move back): "2020-11-01T01:30"',
     fixed = TRUE
   )
-  expect_false(is.na(ret_ambig))
+  expect_identical(attr(ret_ambig, "tzone"), "America/New_York")
+  expect_identical(format(ret_ambig, "%Y-%m-%dT%H:%M", tz = "America/New_York"), "2020-11-01T01:30")
   expect_no_warning(dtc_complete_to_datetime("2020-11-01T01:30-05:00", tz = "America/New_York"))
 })
 

@@ -22,14 +22,20 @@ test_that("simplify_sdtm_names removes the domain prefix for a single domain", {
 test_that("simplify_sdtm_names errors on NA or multiple DOMAIN values", {
   expect_error(
     simplify_sdtm_names(data.frame(DOMAIN = NA_character_, AETERM = "Headache")),
+    regexp = "DOMAIN must not contain NA values.",
+    fixed = TRUE,
     class = "rsdtm_error_simplify_sdtm_names"
   )
   expect_error(
     simplify_sdtm_names(data.frame(DOMAIN = c("AE", NA), AETERM = c("Headache", "Nausea"))),
+    regexp = "DOMAIN must not contain NA values.",
+    fixed = TRUE,
     class = "rsdtm_error_simplify_sdtm_names"
   )
   expect_error(
     simplify_sdtm_names(data.frame(DOMAIN = c("AE", "DM"), AETERM = c("x", "y"), DMAGE = c(1, 2))),
+    regexp = "x must contain a single DOMAIN value, found: AE, DM",
+    fixed = TRUE,
     class = "rsdtm_error_simplify_sdtm_names"
   )
 })

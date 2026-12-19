@@ -18,24 +18,40 @@ test_that("VISITDY_transform and VISITDY_inverse", {
 })
 
 test_that("VISITDY_breaks", {
-  expect_equal(
+  expect_identical(
     VISITDY_breaks(5)(-5:5),
     c(-4, -2, -1, 1, 3, 5)
   )
-  expect_equal(
+  expect_identical(
     VISITDY_breaks(5)(-100:100),
     c(-100, -50, -1, 1, 51, 101)
   )
-  expect_equal(
-    VISITDY_breaks(5)(-7:14),
+  expect_identical(
+    VISITDY_breaks()(1:2),
+    c(1, 2)
+  )
+  expect_identical(
+    VISITDY_breaks()(c(1, 3)),
+    c(1, 2, 3)
+  )
+  expect_identical(
+    VISITDY_breaks()(c(-3, -1)),
+    c(-3, -2, -1)
+  )
+  expect_identical(
+    VISITDY_breaks()(c(0, 1)),
+    c(-1, 1)
+  )
+  expect_identical(
+    VISITDY_breaks()(-7:14),
     c(-7, -1, 1, 8, 15)
   )
-  expect_equal(
-    VISITDY_breaks(5)(1:14),
+  expect_identical(
+    VISITDY_breaks()(1:14),
     c(1, 4, 7, 10, 13)
   )
-  expect_equal(
-    VISITDY_breaks(5)(1:29),
+  expect_identical(
+    VISITDY_breaks()(1:29),
     c(1, 8, 15, 22, 29)
   )
 })
@@ -50,6 +66,9 @@ test_that("VISITDY_minor_breaks", {
 })
 
 test_that("scale_x_VISITDY renders valid breaks and handles all-NA data", {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+
   p <- ggplot2::ggplot(data.frame(x = 1:29, y = 1:29), ggplot2::aes(x = x, y = y)) +
     ggplot2::geom_point() +
     scale_x_VISITDY()

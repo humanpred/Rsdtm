@@ -69,19 +69,14 @@ standardize_sdtm_id <- function(data, id, studyid, sep_usubjid="-", allow_missin
       bad_prefix <- !startsWith(ret$USUBJID[mask_usubjid], prefix)
       if (any(bad_prefix)) {
         bad_values <- unique(ret$USUBJID[mask_usubjid][bad_prefix])
-        stop(
-          structure(
-            class=c("rsdtm_error_invalid_usubjid", "error", "condition"),
-            list(
-              message=paste0(
-                "USUBJID must start with STUDYID followed by sep_usubjid ('",
-                sep_usubjid,
-                "'). Invalid USUBJID value(s): ",
-                paste0('"', bad_values, '"', collapse=", ")
-              ),
-              call=sys.call()
-            )
-          )
+        stop_rsdtm(
+          message=paste0(
+            "USUBJID must start with STUDYID followed by sep_usubjid ('",
+            sep_usubjid,
+            "'). Invalid USUBJID value(s): ",
+            paste0('"', bad_values, '"', collapse=", ")
+          ),
+          class="rsdtm_error_invalid_usubjid"
         )
       }
       subjid[mask_usubjid] <-
