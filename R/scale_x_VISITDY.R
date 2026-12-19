@@ -27,7 +27,27 @@ VISITDY_breaks <- function(n=5, ...) {
     Q_choices <- c(1, 7, 2, 4, 3, 5)
     x_trans <- VISITDY_transform(x)
     rng <- range(x_trans)
-    ret <- labeling::extended(dmin=rng[1], dmax=rng[2], m=n, Q=Q_choices, ...)
+    rng_int <- c(floor(rng[1]), ceiling(rng[2]))
+    if (rng_int[2] - rng_int[1] < max(n, 2)) {
+      ret <- seq(rng_int[1], rng_int[2], by=1)
+    } else {
+      ret <- labeling::extended(dmin=rng[1], dmax=rng[2], m=n, Q=Q_choices, ...)
+      if (any(abs(ret - round(ret)) > 1e-8)) {
+        u_ret <- sort(unique(ret))
+        if (length(u_ret) >= 2) {
+          step <- max(1, round(min(diff(u_ret))))
+          ret <- seq(
+            floor(rng[1] / step) * step,
+            ceiling(rng[2] / step) * step,
+            by=step
+          )
+        } else {
+          ret <- unique(round(u_ret))
+        }
+      } else {
+        ret <- round(ret)
+      }
+    }
     ret <- VISITDY_inverse(ret)
     if (rng[1] <= 0 && rng[2] >= 0) {
       # Ensure that day 1 (and day -1 when the range reaches it) is displayed

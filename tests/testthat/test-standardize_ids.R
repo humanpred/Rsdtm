@@ -119,10 +119,14 @@ test_that("standardize_sdtm_id merges chained id tables without dropping bridge 
 test_that("standardize_sdtm_id validates USUBJID prefix and handles factor IDs", {
   expect_error(
     standardize_sdtm_id(data.frame(STUDYID = "STUDY01", USUBJID = "SITE01-001")),
+    regexp = 'USUBJID must start with STUDYID followed by sep_usubjid (\'-\'). Invalid USUBJID value(s): "SITE01-001"',
+    fixed = TRUE,
     class = "rsdtm_error_invalid_usubjid"
   )
   expect_error(
     standardize_sdtm_id(data.frame(STUDYID = "STUDY01", USUBJID = "001")),
+    regexp = 'USUBJID must start with STUDYID followed by sep_usubjid (\'-\'). Invalid USUBJID value(s): "001"',
+    fixed = TRUE,
     class = "rsdtm_error_invalid_usubjid"
   )
   expect_identical(

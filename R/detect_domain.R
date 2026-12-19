@@ -106,10 +106,12 @@ make_sdtm_domain_from_domain <- function(data) {
 #' @return Does not return; signals an error
 #' @noRd
 stop_detect_domain <- function(..., class, call=sys.call(-1)) {
-  stop(
-    structure(
-      class=c(class, "rsdtm_error_detect_domain", "error", "condition"),
-      list(message=paste0(...), call=call)
-    )
+  if (missing(call)) {
+    call <- sys.call(-1)
+  }
+  stop_rsdtm(
+    message=paste0(...),
+    class=c(class, "rsdtm_error_detect_domain"),
+    call=call
   )
 }

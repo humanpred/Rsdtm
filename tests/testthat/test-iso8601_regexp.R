@@ -273,10 +273,31 @@ test_that("pattern_ISO8601_any_date and pattern_ISO8601_any_datetime enforce tru
   any_dt_5 <- make_full_pattern(pattern_ISO8601_any_datetime(truncated = 5))
   expect_true(grepl(any_dt_5, "2020"))
 
-  expect_error(pattern_ISO8601_any_date(truncated = 4))
-  expect_error(pattern_ISO8601_any_date(truncated = -1))
-  expect_error(pattern_ISO8601_any_date(truncated = NA_real_))
-  expect_error(pattern_ISO8601_any_date(truncated = 1:2))
+  expect_error(
+    pattern_ISO8601_any_date(truncated = 4),
+    regexp = "truncated >= 0 & truncated <= 3 is not TRUE",
+    fixed = TRUE
+  )
+  expect_error(
+    pattern_ISO8601_any_date(truncated = -1),
+    regexp = "truncated >= 0 & truncated <= 3 is not TRUE",
+    fixed = TRUE
+  )
+  expect_error(
+    pattern_ISO8601_any_date(truncated = NA_real_),
+    regexp = "!is.na(truncated) is not TRUE",
+    fixed = TRUE
+  )
+  expect_error(
+    pattern_ISO8601_any_date(truncated = 1:2),
+    regexp = "length(truncated) == 1 is not TRUE",
+    fixed = TRUE
+  )
+  expect_error(
+    pattern_ISO8601_any_date(truncated = "A"),
+    regexp = "is.numeric(truncated) is not TRUE",
+    fixed = TRUE
+  )
 })
 
 # pattern_ISO8601_calendar_date ####

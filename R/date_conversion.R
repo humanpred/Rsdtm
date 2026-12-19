@@ -266,19 +266,6 @@ make_dy <- function(dates, refdt) {
   ady_raw + (ady_raw >= 0L)
 }
 
-#' Coerce factor or all-NA logical vectors to character, leaving other types
-#' unchanged
-#' @noRd
-coerce_factor_or_na_to_character <- function(x) {
-  if (is.factor(x)) {
-    as.character(x)
-  } else if (is.logical(x) && all(is.na(x))) {
-    rep(NA_character_, length(x))
-  } else {
-    x
-  }
-}
-
 #' Convert --DTC values to POSIXct, keeping only complete date-times
 #'
 #' A value is complete when it has a full calendar date and a time to at least

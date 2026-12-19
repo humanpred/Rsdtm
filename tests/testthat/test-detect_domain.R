@@ -71,18 +71,26 @@ test_that("detect_domain rejects non-data.frame input including lists with RELID
 test_that("detect_domain validates filename when falling back to filename detection", {
   expect_error(
     detect_domain(data.frame(a = 1), filename = character(0)),
+    regexp = "filenames must be a single non-NA, non-empty character string.",
+    fixed = TRUE,
     class = "rsdtm_error_no_domain"
   )
   expect_error(
     detect_domain(data.frame(a = 1), filename = NA_character_),
+    regexp = "filenames must be a single non-NA, non-empty character string.",
+    fixed = TRUE,
     class = "rsdtm_error_no_domain"
   )
   expect_error(
     detect_domain(data.frame(a = 1), filename = ""),
+    regexp = "filenames must be a single non-NA, non-empty character string.",
+    fixed = TRUE,
     class = "rsdtm_error_no_domain"
   )
   expect_error(
     detect_domain(data.frame(a = 1), filename = c("ae.xpt", "dm.xpt")),
+    regexp = "filenames must be a single non-NA, non-empty character string.",
+    fixed = TRUE,
     class = "rsdtm_error_no_domain"
   )
 })

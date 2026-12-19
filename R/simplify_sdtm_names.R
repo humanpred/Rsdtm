@@ -14,29 +14,19 @@ simplify_sdtm_names <- function(x) {
     return(x)
   }
   if (any(is.na(x$DOMAIN))) {
-    stop(
-      structure(
-        class=c("rsdtm_error_simplify_sdtm_names", "error", "condition"),
-        list(
-          message="DOMAIN must not contain NA values.",
-          call=sys.call()
-        )
-      )
+    stop_rsdtm(
+      message="DOMAIN must not contain NA values.",
+      class="rsdtm_error_simplify_sdtm_names"
     )
   }
   domains <- unique(as.character(x$DOMAIN))
   if (length(domains) != 1) {
-    stop(
-      structure(
-        class=c("rsdtm_error_simplify_sdtm_names", "error", "condition"),
-        list(
-          message=paste0(
-            "x must contain a single DOMAIN value, found: ",
-            paste(domains, collapse=", ")
-          ),
-          call=sys.call()
-        )
-      )
+    stop_rsdtm(
+      message=paste0(
+        "x must contain a single DOMAIN value, found: ",
+        paste(domains, collapse=", ")
+      ),
+      class="rsdtm_error_simplify_sdtm_names"
     )
   }
   dplyr::rename_all(.tbl=x, .funs=simplify_sdtm_drop_domain, domain=domains)
