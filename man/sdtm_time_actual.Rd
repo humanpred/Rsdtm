@@ -55,7 +55,8 @@ Character values are read as date-times before the difference is
   give \code{NA} rather than a made-up time.  A value without a UTC offset
   is read as a local time in \code{tz}; a local time that does not exist
   there (the hour skipped when clocks move forward) is \code{NA} with a
-  warning.
+  warning, and an ambiguous local time (the hour repeated when clocks move
+  back) emits a warning.
 }
 \seealso{
 Other Date management and conversion:

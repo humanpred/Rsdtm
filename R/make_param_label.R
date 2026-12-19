@@ -21,8 +21,16 @@ make_param_label <- function(spec, param, unit, expect_single=TRUE,
   stopifnot("param may not be NA"=!any(is.na(d$param)))
   stopifnot("unit may not be NA"=allow_missing_unit | !any(is.na(d$unit)))
   # spec may be optional
-  text_spec <- ifelse(is.na(d$spec), "", paste0(d$spec, " "))
+  text_spec <- rep("", nrow(d))
+  mask_spec <- !is.na(d$spec)
+  if (any(mask_spec)) {
+    text_spec[mask_spec] <- paste0(d$spec[mask_spec], " ")
+  }
   # unit may be optional
-  text_unit <- ifelse(is.na(d$unit), "", sprintf(" (%s)", d$unit))
+  text_unit <- rep("", nrow(d))
+  mask_unit <- !is.na(d$unit)
+  if (any(mask_unit)) {
+    text_unit[mask_unit] <- sprintf(" (%s)", d$unit[mask_unit])
+  }
   paste0(text_spec, d$param, text_unit)
 }

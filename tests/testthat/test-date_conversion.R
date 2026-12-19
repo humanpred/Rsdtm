@@ -271,3 +271,123 @@ test_that("dtc_complete_to_datetime gives NA with a warning for a local time tha
   # With a UTC offset the instant is known, so it exists
   expect_no_warning(dtc_complete_to_datetime("2015-03-08T02:30-05:00", tz = "America/New_York"))
 })
+
+test_that("dtc_complete_to_datetime handles high-precision sub-second values and ambiguous fall-back hours", {
+  base_utc <- as.numeric(as.POSIXct("2020-04-02 08:59:59", tz = "UTC"))
+  expect_no_warning(ret_utc <- dtc_complete_to_datetime("2020-04-02T08:59:59.9999999", tz = "UTC"))
+  expect_identical(attr(ret_utc, "tzone"), "UTC")
+  expect_lt(abs(as.numeric(ret_utc) - (base_utc + 0.9999999)), 1e-6)
+  expect_equal(as.numeric(ret_utc) - base_utc, 0.9999999, tolerance = 1e-6)
+
+  expect_no_warning(ret_utc_us <- dtc_complete_to_datetime("2020-04-02T08:59:59.999999", tz = "UTC"))
+  expect_lt(abs(as.numeric(ret_utc_us) - (base_utc + 0.999999)), 1e-6)
+  expect_lt(as.numeric(ret_utc_us), base_utc + 1)
+
+  skip_if_no_time_zone("America/New_York")
+  base_ny <- as.numeric(as.POSIXct("2020-04-02 08:59:59", tz = "America/New_York"))
+  expect_no_warning(ret_ny <- dtc_complete_to_datetime("2020-04-02T08:59:59.9999999", tz = "America/New_York"))
+  expect_identical(attr(ret_ny, "tzone"), "America/New_York")
+  expect_lt(abs(as.numeric(ret_ny) - (base_ny + 0.9999999)), 1e-6)
+  expect_equal(as.numeric(ret_ny) - base_ny, 0.9999999, tolerance = 1e-6)
+
+  expect_no_warning(ret_ny_us <- dtc_complete_to_datetime("2020-04-02T08:59:59.999999", tz = "America/New_York"))
+  expect_lt(abs(as.numeric(ret_ny_us) - (base_ny + 0.999999)), 1e-6)
+  expect_lt(as.numeric(ret_ny_us), base_ny + 1)
+
+  expect_warning(
+    ret_ambig <- dtc_complete_to_datetime("2020-11-01T01:30", tz = "America/New_York"),
+    regexp = 'Some date-times are ambiguous in the time zone America/New_York (for example the hour repeated when clocks move back): "2020-11-01T01:30"',
+    fixed = TRUE
+  )
+  expect_identical(attr(ret_ambig, "tzone"), "America/New_York")
+  expect_identical(format(ret_ambig, "%Y-%m-%dT%H:%M", tz = "America/New_York"), "2020-11-01T01:30")
+  expect_no_warning(dtc_complete_to_datetime("2020-11-01T01:30-05:00", tz = "America/New_York"))
+})
+
+test_that("dtc_first_datetime returns NA when a leading partial date is invalid", {
+  na_posix <- as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC")
+  expect_identical(dtc_first_datetime(c("2020-04-13T08:00", "2020-13-04")), na_posix)
+  expect_identical(dtc_first_datetime(c("2020-04-13T08:00", "2020-99-99")), na_posix)
+  expect_identical(dtc_first_datetime(c("2020-04-13T08:00", "2021-02-30")), na_posix)
+  expect_equal(
+    dtc_first_datetime(c("2020-04-13T08:00", "2020-05")),
+    as.POSIXct("2020-04-13 08:00:00", tz = "UTC")
+  )
+  expect_identical(dtc_date_number(character(0), 6), integer(0))
+})
+
+test_that("sdtm_dtc_to_datetime and dtc_complete_to_datetime handle logical NA and factors", {
+  expect_identical(sdtm_dtc_to_datetime(NA), as.Date(NA))
+  expect_identical(
+    sdtm_dtc_to_datetime(data.frame(EXSTDTC = NA)),
+    data.frame(EXSTDTC = as.Date(NA))
+  )
+  expect_error(sdtm_dtc_to_datetime(TRUE), regexp = "must be all NA when logical")
+  expect_identical(sdtm_dtc_to_datetime(factor("2020-04-02")), as.Date("2020-04-02"))
+  expect_equal(
+    sdtm_dtc_to_datetime(data.frame(EXSTDTC = factor("2020-04-02T08:00"))),
+    data.frame(EXSTDTC = as.POSIXct("2020-04-02 08:00:00", tz = "UTC"))
+  )
+  expect_equal(
+    dtc_complete_to_datetime(NA),
+    as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC")
+  )
+  expect_error(dtc_complete_to_datetime(TRUE), regexp = "Invalid input class: logical")
+})
+
+test_that("make_dy returns integer for all-NA reference and empty input", {
+  expect_identical(
+    make_dy(c("2022-01-02", "2022-01-03"), NA_character_),
+    c(NA_integer_, NA_integer_)
+  )
+  expect_identical(
+    make_dy(character(0), "2022-01-03"),
+    integer(0)
+  )
+})
+
+test_that("generate_dtc restricts early-hour check to padded rows with missing datetime", {
+  expect_identical(
+    generate_dtc(
+      datetime = c("2020-01-01T12:00", NA),
+      date = rep("2020-01-01", 2),
+      time = c("02:00", "9:00")
+    ),
+    c("2020-01-01T12:00", "2020-01-01T09:00")
+  )
+  expect_identical(
+    generate_dtc(
+      datetime = c("2020-01-01T12:00", NA),
+      date = rep("2020-01-01", 2),
+      time = c("3:00", "9:00")
+    ),
+    c("2020-01-01T12:00", "2020-01-01T09:00")
+  )
+  expect_identical(
+    generate_dtc(
+      date = c("2020-01-01", "2020-01-01"),
+      time = c("9:00", "02:00")
+    ),
+    c("2020-01-01T09:00", "2020-01-01T02:00")
+  )
+  expect_error(
+    generate_dtc(date = "2020-01-01", time = "3:00"),
+    regexp = "Some times appear to be very early in the morning"
+  )
+})
+
+test_that("generate_dtc handles logical NA and factor inputs", {
+  expect_identical(generate_dtc(date = NA), NA_character_)
+  expect_identical(
+    generate_dtc(datetime = NA, date = "2020-01-01"),
+    "2020-01-01TUN:UN:UN"
+  )
+  expect_identical(
+    generate_dtc(date = factor("2020-01-01")),
+    "2020-01-01TUN:UN:UN"
+  )
+  expect_identical(
+    generate_dtc(date = "2020-01-01", time = factor("05:12")),
+    "2020-01-01T05:12"
+  )
+})
