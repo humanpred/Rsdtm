@@ -122,7 +122,8 @@ column that is already a date-time keeps its own instants.</p></dd>
   apply the rules above.</p>
 <p>A value without a UTC offset is read as a local time in <code>tz</code>; a local
   time that does not exist there (the hour skipped when clocks move
-  forward) is <code>NA</code> with a warning.</p>
+  forward) is <code>NA</code> with a warning, and an ambiguous local time (the
+  hour repeated when clocks move back) emits a warning.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

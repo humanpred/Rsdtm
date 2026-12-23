@@ -83,7 +83,7 @@ rules.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
-<dd><p>Report detailed status of .</p></dd>
+<dd><p>Report detailed status of the conversion?</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -113,8 +113,9 @@ rules.</p></dd>
 <li><p><code>c_to_n(integer)</code>: For integer vectors.</p></li>
 <li><p><code>c_to_n(logical)</code>: For logical vectors (only handles all-NA case).</p></li>
 <li><p><code>c_to_n(data.frame)</code>: For data.frames and similar, finds columns matching the
-regular expression pattern `"^..(ST|OR).*C$"`.  data.frame method does not
-replace numeric columns that already exist.</p></li>
+regular expression pattern `"^..(ST|OR).*C$"` (excluding date/time columns
+ending in `"DTC"`).  data.frame method does not replace numeric columns
+that already exist.</p></li>
 </ul></div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

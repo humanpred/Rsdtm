@@ -49,6 +49,64 @@
 <code><a href="../reference/sdtm_first_dose.html">sdtm_first_dose()</a></code> and <code><a href="../reference/sdtm_time_actual.html">sdtm_time_actual()</a></code> now read –DTC values as date-times before comparing or subtracting them (behavior change: the results were wrong). Previously the first dose was the smallest value as text (so a blank value won and the result was <code>NA</code>), and <code><a href="../reference/sdtm_time_actual.html">sdtm_time_actual()</a></code> dropped the time of day. Only values with a complete date and a time to at least the minute are used; blank values are ignored, and date-only or partial values give <code>NA</code> instead of a made-up time (including Date columns). <code><a href="../reference/sdtm_time_actual.html">sdtm_time_actual()</a></code> reads values without a UTC offset in <code>tz</code>, now UTC by default instead of the session’s time zone, and gives a clear error when <code>ref_col</code> is missing. <code><a href="../reference/sdtm_first_dose.html">sdtm_first_dose()</a></code> gains the same <code>tz</code> argument, so the two give consistent results when used together.</li>
 <li>
 <code><a href="../reference/pattern_ISO8601_timezone.html">pattern_ISO8601_timezone()</a></code> (and the patterns and checks built on it) now accept the UTC offsets +10 and -10, which were wrongly rejected.</li>
+<li>
+<code><a href="../reference/scale_x_VISITDY.html">scale_x_VISITDY()</a></code> breaks (<code>VISITDY_breaks()</code>) are now returned in data space as whole study days rather than transformed space, fixing duplicate ticks at day -1, dropped day 1 breaks, shifted weekly ticks, and fractional day breaks on short ranges.</li>
+<li>
+<code>VISITDY_transform()</code> and <code>VISITDY_inverse()</code> now preserve fractional values and return <code>numeric</code> instead of <code>logical</code> for empty or all-<code>NA</code> input.</li>
+<li>
+<code><a href="../reference/scale_x_VISITDY.html">scale_x_VISITDY()</a></code> (<code>VISITDY_minor_breaks()</code>) no longer errors on all-<code>NA</code> data or non-finite limits.</li>
+<li>
+<code><a href="../reference/sdtm_first_dose.html">sdtm_first_dose()</a></code> and <code><a href="../reference/sdtm_time_actual.html">sdtm_time_actual()</a></code> no longer lose high-precision sub-second values that round across a minute boundary to <code>NA</code> with a false non-existent time warning.</li>
+<li>
+<code><a href="../reference/sdtm_first_dose.html">sdtm_first_dose()</a></code> and <code><a href="../reference/sdtm_time_actual.html">sdtm_time_actual()</a></code> now warn on ambiguous local date-times during fall-back DST transitions.</li>
+<li>
+<code><a href="../reference/sdtm_first_dose.html">sdtm_first_dose()</a></code> now treats invalid leading partial dates (such as month 13 or February 30) as unknown (<code>NA</code>) rather than comparing them as numbers.</li>
+<li>
+<code><a href="../reference/sdtm_dtc_to_datetime.html">sdtm_dtc_to_datetime()</a></code>, <code><a href="../reference/sdtm_first_dose.html">sdtm_first_dose()</a></code>, and <code><a href="../reference/sdtm_time_actual.html">sdtm_time_actual()</a></code> now accept all-<code>NA</code> logical <code>--DTC</code> inputs, and <code><a href="../reference/sdtm_dtc_to_datetime.html">sdtm_dtc_to_datetime()</a></code> now also accepts factor inputs.</li>
+<li>
+<code><a href="../reference/make_dy.html">make_dy()</a></code> now always returns an integer vector, including for empty inputs or an all-<code>NA</code> reference date.</li>
+<li>
+<code><a href="../reference/generate_dtc.html">generate_dtc()</a></code> now restricts zero-padding and its early-hour check to rows where <code>datetime</code> is <code>NA</code> and the time string needs padding.</li>
+<li>
+<code><a href="../reference/generate_dtc.html">generate_dtc()</a></code> now accepts factor and all-<code>NA</code> logical inputs.</li>
+<li>
+<code>pattern_ISO8601_time(timezone = FALSE)</code> now retains hour-only times at <code>truncated &gt;= 2</code>.</li>
+<li>
+<code><a href="../reference/pattern_ISO8601_any_date.html">pattern_ISO8601_any_date()</a></code> and <code><a href="../reference/pattern_ISO8601_any_datetime.html">pattern_ISO8601_any_datetime()</a></code> no longer match year-only dates below their precision level.</li>
+<li>
+<code><a href="../reference/pattern_ISO8601_any_date.html">pattern_ISO8601_any_date()</a></code> now validates that <code>truncated</code> is a non-<code>NA</code> numeric scalar between 0 and 3.</li>
+<li>
+<code><a href="../reference/pattern_ISO8601_time.html">pattern_ISO8601_time()</a></code> and <code><a href="../reference/pattern_ISO8601_timezone.html">pattern_ISO8601_timezone()</a></code> no longer match a literal backslash as a decimal mark or UTC offset sign.</li>
+<li>
+<code><a href="../reference/pattern_ISO8601_time.html">pattern_ISO8601_time()</a></code> now documents that hour-only times (<code>truncated &gt;= 2</code>) always require a leading <code>"T"</code> regardless of <code>require_T</code>.</li>
+<li>
+<code><a href="../reference/standardize_sdtm_id.html">standardize_sdtm_id()</a></code> now preserves bridge columns across chained <code>id</code> tables until all merges finish.</li>
+<li>
+<code><a href="../reference/standardize_sdtm_id.html">standardize_sdtm_id()</a></code> now checks that non-<code>NA</code> <code>USUBJID</code> values start with <code>STUDYID</code> followed by <code>sep_usubjid</code> when deriving <code>SUBJID</code>, raising a classed error (<code>rsdtm_error_invalid_usubjid</code>) otherwise.</li>
+<li>
+<code><a href="../reference/standardize_sdtm_id.html">standardize_sdtm_id()</a></code> now coerces factor ID columns to character instead of erroring in <code><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar()</a></code>.</li>
+<li>
+<code><a href="../reference/standardize_sdtm_id.html">standardize_sdtm_id()</a></code> now handles 0-row inputs and always returns character ID columns.</li>
+<li>
+<code>import_sdtm(auto_supp = TRUE)</code> no longer errors when no files are imported.</li>
+<li>
+<code><a href="../reference/import_sdtm.html">import_sdtm_dir()</a></code> now errors on duplicate domains within the same extension even when earlier extensions in <code>extension_choice</code> match no files.</li>
+<li>
+<code><a href="../reference/import_sdtm.html">import_sdtm()</a></code> documentation now matches its named-list return value for single-file imports (with <code><a href="../reference/import_sdtm.html">import_sdtm_file()</a></code> returning a data frame by default).</li>
+<li>
+<code><a href="../reference/append_no_duplicate_names.html">append_no_duplicate_names()</a></code> now keeps non-duplicated values when overlapping names are dropped and returns <code>values</code> when <code>x</code> is <code>NULL</code>.</li>
+<li>
+<code><a href="../reference/detect_domain.html">detect_domain()</a></code> now rejects non-data-frame inputs even when they contain a <code>RELID</code> element.</li>
+<li>
+<code><a href="../reference/detect_domain.html">detect_domain()</a></code> (<code><a href="../reference/make_sdtm_domain_from_filename.html">make_sdtm_domain_from_filename()</a></code>) now validates that <code>filename</code> is a single non-<code>NA</code>, non-empty character string, raising <code>rsdtm_error_no_domain</code> otherwise.</li>
+<li>
+<code><a href="../reference/simplify_sdtm_names.html">simplify_sdtm_names()</a></code> now raises a classed error (<code>rsdtm_error_simplify_sdtm_names</code>) when <code>DOMAIN</code> contains <code>NA</code> or more than one domain value.</li>
+<li>
+<code><a href="../reference/c_to_n.html">c_to_n()</a></code> on data frames now excludes <code>--DTC</code> date/time columns from numeric conversion.</li>
+<li>
+<code><a href="../reference/c_to_n.html">c_to_n()</a></code> on data frames now suppresses all status messages when <code>verbose = FALSE</code>.</li>
+<li>
+<code><a href="../reference/make_param_label.html">make_param_label()</a></code> now builds optional specimen and unit text without <code><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse()</a></code>, ensuring character output on empty or <code>NA</code> inputs.</li>
 </ul></div>
   </main></div>
 

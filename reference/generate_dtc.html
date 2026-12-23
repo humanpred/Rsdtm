@@ -86,11 +86,12 @@ even if the hour is an `early_hour`.  (See Details)</p></dd>
     <p>When times are not zero-padded (for example, "5:12" instead of
   "05:12"), the probability that they are from a 12-hour clock instead of a
   24-hour clock is increased.  To minimize the impact of this, when the
-  length of any time character string is 4 or 7 characters, times are less
-  than the `early_hour` will trigger an error under the assumption that
-  generally activities are not happening in the middle of the night.  If the
-  times are known to be accurate, setting `assume_24_hr_time=TRUE` will
-  prevent the error and simply pad the strings with zeros.</p>
+  length of a time character string (for a row with `NA` `datetime`) is 4 or
+  7 characters, padded times less than the `early_hour` will trigger an error
+  under the assumption that generally activities are not happening in the
+  middle of the night.  If the times are known to be accurate, setting
+  `assume_24_hr_time=TRUE` will prevent the error and simply pad the strings
+  with zeros.</p>
 <p>If a non-NA value is given for `datetime`, then values in `date` and `time`
   will be ignored.</p>
     </div>

@@ -81,7 +81,8 @@ allowed?</p></dd>
 
     <dt><code>require_T</code></dt>
 <dd><p>Require the "T" at the beginning of the time?  TRUE, FALSE,
-or NA (optional)</p></dd>
+or NA (optional).  Hour-only times (when <code>truncated &gt;= 2</code>) always
+require a leading "T" regardless of <code>require_T</code>.</p></dd>
 
 
 </dl></dd>

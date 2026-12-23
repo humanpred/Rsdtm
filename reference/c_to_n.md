@@ -49,7 +49,7 @@ c_to_n(x, ..., verbose = TRUE)
 
 - verbose:
 
-  Report detailed status of .
+  Report detailed status of the conversion?
 
 ## Value
 
@@ -88,5 +88,6 @@ Spaces at the beginning and end are removed with \`trimws()\`
 - `c_to_n(logical)`: For logical vectors (only handles all-NA case).
 
 - `c_to_n(data.frame)`: For data.frames and similar, finds columns
-  matching the regular expression pattern \`"^..(ST\|OR).\*C\$"\`.
-  data.frame method does not replace numeric columns that already exist.
+  matching the regular expression pattern \`"^..(ST\|OR).\*C\$"\`
+  (excluding date/time columns ending in \`"DTC"\`). data.frame method
+  does not replace numeric columns that already exist.

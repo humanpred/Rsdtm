@@ -59,7 +59,8 @@ pattern_ISO8601_time(
 - require_T:
 
   Require the "T" at the beginning of the time? TRUE, FALSE, or NA
-  (optional)
+  (optional). Hour-only times (when `truncated >= 2`) always require a
+  leading "T" regardless of `require_T`.
 
 - ...:
 

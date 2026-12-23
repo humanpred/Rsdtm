@@ -68,9 +68,9 @@
 
 <dt id="arg-extension-choice">extension_choice<a class="anchor" aria-label="anchor" href="#arg-extension-choice"></a></dt>
 <dd><p>What file extension(s) should be searched for within
-the directory?  (If more than one file with the same extension exists, the
-first extension in <code>extension_choice</code> with a usable file will be used,
-and a warning will be given for subsequent files.</p></dd>
+the directory?  If a domain exists with more than one extension, the first
+extension in <code>extension_choice</code> with a usable file will be used, and a
+warning will be given for subsequent files.</p></dd>
 
 
 <dt id="arg-ignore-case">ignore_case<a class="anchor" aria-label="anchor" href="#arg-ignore-case"></a></dt>
@@ -96,16 +96,19 @@ filename only excluding directory name)</p></dd>
 
 
 <dt id="arg-return-type">return_type<a class="anchor" aria-label="anchor" href="#arg-return-type"></a></dt>
-<dd><p>When loading a single file, what type of output should be
-provided?</p></dd>
+<dd><p>When loading a single file with <code>import_sdtm_file()</code>,
+what type of output should be provided (<code>"data.frame"</code> or
+<code>"list"</code>)?</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>If a directory or a vector of files is given in <code>path</code>, a list
-  of data.frames; the names of the list will be the uppercase basename of the
-  file without the extension.  If a single file is given in <code>path</code>, a
-  data.frame.</p>
+    <p>For <code>import_sdtm()</code> and <code>import_sdtm_dir()</code>, a named list
+  of data.frames (including when a single file is given in <code>path</code>); the
+  names of the list are the detected SDTM domain names.  For
+  <code>import_sdtm_file()</code>, a data.frame (when
+  <code>return_type = "data.frame"</code>, the default) or a single-element named
+  list (when <code>return_type = "list"</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

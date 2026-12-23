@@ -33,10 +33,10 @@ import_sdtm_file(path, return_type = c("data.frame", "list"), ...)
 
 - extension_choice:
 
-  What file extension(s) should be searched for within the directory?
-  (If more than one file with the same extension exists, the first
-  extension in `extension_choice` with a usable file will be used, and a
-  warning will be given for subsequent files.
+  What file extension(s) should be searched for within the directory? If
+  a domain exists with more than one extension, the first extension in
+  `extension_choice` with a usable file will be used, and a warning will
+  be given for subsequent files.
 
 - ignore_case:
 
@@ -63,14 +63,16 @@ import_sdtm_file(path, return_type = c("data.frame", "list"), ...)
 
 - return_type:
 
-  When loading a single file, what type of output should be provided?
+  When loading a single file with `import_sdtm_file()`, what type of
+  output should be provided (`"data.frame"` or `"list"`)?
 
 ## Value
 
-If a directory or a vector of files is given in `path`, a list of
-data.frames; the names of the list will be the uppercase basename of the
-file without the extension. If a single file is given in `path`, a
-data.frame.
+For `import_sdtm()` and `import_sdtm_dir()`, a named list of data.frames
+(including when a single file is given in `path`); the names of the list
+are the detected SDTM domain names. For `import_sdtm_file()`, a
+data.frame (when `return_type = "data.frame"`, the default) or a
+single-element named list (when `return_type = "list"`).
 
 ## Details
 

@@ -68,7 +68,9 @@ Only values with a complete date and a time to at least the minute are
 used; blank, missing, date-only, and partial values (and Date columns)
 give `NA` rather than a made-up time. A value without a UTC offset is
 read as a local time in `tz`; a local time that does not exist there
-(the hour skipped when clocks move forward) is `NA` with a warning.
+(the hour skipped when clocks move forward) is `NA` with a warning, and
+an ambiguous local time (the hour repeated when clocks move back) emits
+a warning.
 
 ## See also
 

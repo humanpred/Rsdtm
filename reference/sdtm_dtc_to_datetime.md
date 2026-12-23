@@ -17,6 +17,12 @@ sdtm_dtc_to_datetime(x, ...)
 # S3 method for class 'POSIXt'
 sdtm_dtc_to_datetime(x, ...)
 
+# S3 method for class 'factor'
+sdtm_dtc_to_datetime(x, ...)
+
+# S3 method for class 'logical'
+sdtm_dtc_to_datetime(x, ...)
+
 # S3 method for class 'character'
 sdtm_dtc_to_datetime(x, truncated = 5, ...)
 

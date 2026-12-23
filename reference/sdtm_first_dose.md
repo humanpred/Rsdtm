@@ -91,7 +91,8 @@ character values to apply the rules above.
 
 A value without a UTC offset is read as a local time in `tz`; a local
 time that does not exist there (the hour skipped when clocks move
-forward) is `NA` with a warning.
+forward) is `NA` with a warning, and an ambiguous local time (the hour
+repeated when clocks move back) emits a warning.
 
 ## See also
 
