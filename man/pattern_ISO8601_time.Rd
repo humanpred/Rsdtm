@@ -41,7 +41,8 @@ standard and by default.}
 allowed?}
 
 \item{require_T}{Require the "T" at the beginning of the time?  TRUE, FALSE,
-or NA (optional)}
+or NA (optional).  Hour-only times (when \code{truncated >= 2}) always
+require a leading "T" regardless of \code{require_T}.}
 
 \item{...}{Passed to \code{pattern_ISO8601_timezone()}}
 }

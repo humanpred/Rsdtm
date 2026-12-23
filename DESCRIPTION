@@ -31,4 +31,4 @@ Encoding: UTF-8
 LazyData: true
 URL: https://humanpred.github.io/Rsdtm/
 Language: en-US
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1

@@ -22,6 +22,7 @@
 #' @export
 #' @family Domain detection
 detect_domain <- function(x, filename=NULL, verbose=TRUE) {
+  stopifnot(is.data.frame(x))
   if ("RELID" %in% names(x)) {
     return("RELREC")
   }
@@ -43,9 +44,15 @@ detect_domain <- function(x, filename=NULL, verbose=TRUE) {
 make_sdtm_domain_from_filename <- function(filenames = NULL) {
   if (is.null(filenames)) {
     stop_detect_domain("filenames may not be NULL.", class="rsdtm_error_no_domain")
-  } else {
-    toupper(base::basename(tools::file_path_sans_ext(filenames)))
   }
+  if (!is.character(filenames) || length(filenames) != 1 || is.na(filenames) || !nzchar(filenames)) {
+    stop_detect_domain("filenames must be a single non-NA, non-empty character string.", class="rsdtm_error_no_domain")
+  }
+  ret <- toupper(base::basename(tools::file_path_sans_ext(filenames)))
+  if (!nzchar(ret)) {
+    stop_detect_domain("filenames does not contain a valid domain name.", class="rsdtm_error_no_domain")
+  }
+  ret
 }
 
 #' Extract the domain from a dataset.
@@ -99,10 +106,12 @@ make_sdtm_domain_from_domain <- function(data) {
 #' @return Does not return; signals an error
 #' @noRd
 stop_detect_domain <- function(..., class, call=sys.call(-1)) {
-  stop(
-    structure(
-      class=c(class, "rsdtm_error_detect_domain", "error", "condition"),
-      list(message=paste0(...), call=call)
-    )
+  if (missing(call)) {
+    call <- sys.call(-1)
+  }
+  stop_rsdtm(
+    message=paste0(...),
+    class=c(class, "rsdtm_error_detect_domain"),
+    call=call
   )
 }

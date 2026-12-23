@@ -28,7 +28,8 @@ standard and by default.}
     \item{\code{allow_leap_second}}{Should leap seconds (61 seconds in a minute) be
 allowed?}
     \item{\code{require_T}}{Require the "T" at the beginning of the time?  TRUE, FALSE,
-or NA (optional)}
+or NA (optional).  Hour-only times (when \code{truncated >= 2}) always
+require a leading "T" regardless of \code{require_T}.}
   }}
 }
 \description{

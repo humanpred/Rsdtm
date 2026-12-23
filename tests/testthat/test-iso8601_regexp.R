@@ -246,9 +246,59 @@ test_that("pattern_ISO8601_calendar_datetime expected errors", {
 
 # pattern_ISO8601_any_date ####
 
-# test_that("pattern_ISO8601_any_date", {
-#   
-# })
+test_that("pattern_ISO8601_any_date and pattern_ISO8601_any_datetime enforce truncation levels", {
+  any_date_0 <- make_full_pattern(pattern_ISO8601_any_date(truncated = 0))
+  expect_identical(
+    grepl(any_date_0, c("2020-04-02", "2020-123", "2020-W10-1", "2020-04", "2020-W10", "2020", "")),
+    c(TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE)
+  )
+  any_date_1 <- make_full_pattern(pattern_ISO8601_any_date(truncated = 1))
+  expect_identical(
+    grepl(any_date_1, c("2020-04-02", "2020-04", "2020-123", "2020-W10", "2020-W10-1", "2020", "")),
+    c(TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE)
+  )
+  any_date_2 <- make_full_pattern(pattern_ISO8601_any_date(truncated = 2))
+  expect_identical(
+    grepl(any_date_2, c("2020-04-02", "2020-04", "2020-123", "2020-W10", "2020", "")),
+    c(TRUE, TRUE, TRUE, TRUE, TRUE, FALSE)
+  )
+  any_date_3 <- make_full_pattern(pattern_ISO8601_any_date(truncated = 3))
+  expect_identical(grepl(any_date_3, c("2020", "")), c(TRUE, TRUE))
+
+  any_dt_4 <- make_full_pattern(pattern_ISO8601_any_datetime(truncated = 4))
+  expect_identical(
+    grepl(any_dt_4, c("2020-04-02T08:00:00", "2020-04", "2020-123", "2020-W10", "2020")),
+    c(TRUE, TRUE, TRUE, TRUE, FALSE)
+  )
+  any_dt_5 <- make_full_pattern(pattern_ISO8601_any_datetime(truncated = 5))
+  expect_true(grepl(any_dt_5, "2020"))
+
+  expect_error(
+    pattern_ISO8601_any_date(truncated = 4),
+    regexp = "truncated >= 0 & truncated <= 3 is not TRUE",
+    fixed = TRUE
+  )
+  expect_error(
+    pattern_ISO8601_any_date(truncated = -1),
+    regexp = "truncated >= 0 & truncated <= 3 is not TRUE",
+    fixed = TRUE
+  )
+  expect_error(
+    pattern_ISO8601_any_date(truncated = NA_real_),
+    regexp = "!is.na(truncated) is not TRUE",
+    fixed = TRUE
+  )
+  expect_error(
+    pattern_ISO8601_any_date(truncated = 1:2),
+    regexp = "length(truncated) == 1 is not TRUE",
+    fixed = TRUE
+  )
+  expect_error(
+    pattern_ISO8601_any_date(truncated = "A"),
+    regexp = "is.numeric(truncated) is not TRUE",
+    fixed = TRUE
+  )
+})
 
 # pattern_ISO8601_calendar_date ####
 
@@ -802,5 +852,35 @@ test_that("pattern_ISO8601_timezone accepts every offset from -14:45 to +14:45",
   expect_equal(
     is_ISO8601_timezone(c("+15", "-15", "+15:00", "+16:00", "+10:10", "+1", "+10:0")),
     rep(FALSE, 7)
+  )
+})
+
+test_that("pattern_ISO8601_time handles hour-only times with timezone = FALSE and require_T", {
+  expect_true(is_ISO8601_time("T08", truncated = 2, timezone = FALSE))
+  expect_false(is_ISO8601_time("T08", truncated = 1, timezone = FALSE))
+  expect_true(is_ISO8601_time("T08:00", truncated = 2, timezone = FALSE))
+  expect_false(is_ISO8601_time("T08Z", truncated = 2, timezone = FALSE))
+  expect_true(is_ISO8601_calendar_datetime("2020-04-02T08", truncated = 2, timezone = FALSE))
+
+  for (req_t in c(NA, FALSE, TRUE)) {
+    expect_identical(
+      is_ISO8601_time(c("T08", "08"), truncated = 2, require_T = req_t),
+      c(TRUE, FALSE)
+    )
+  }
+})
+
+test_that("ISO 8601 patterns reject literal backslashes as decimal mark or offset sign", {
+  expect_false(is_ISO8601_time("12:34:56\\5"))
+  expect_true(is_ISO8601_time("12:34:56.5"))
+  expect_true(is_ISO8601_time("12:34:56,5"))
+  expect_false(is_ISO8601_timezone("\\01:00"))
+  expect_false(is_ISO8601_timezone("\\00:30"))
+  expect_true(is_ISO8601_timezone("+01:00"))
+  expect_true(is_ISO8601_timezone("-05:00"))
+  expect_false(is_ISO8601_calendar_datetime("2020-04-02T12:00\\01:00", truncated = 1))
+  expect_false(is_ISO8601_calendar_datetime("2020-04-02T12:00:00\\01:00"))
+  expect_no_warning(
+    expect_true(is.na(dtc_complete_to_datetime("2020-04-02T12:00:00\\01:00")))
   )
 })
