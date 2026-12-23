@@ -73,7 +73,7 @@ import_sdtm <- function(path,
   }
 
   if (auto_dtc) {
-    ret <- sdtm_dtc_to_datetime(ret, ...)
+    ret <- sdtm_dtc_to_datetime(ret)
   }
   ret
 }

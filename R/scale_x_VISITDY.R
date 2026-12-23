@@ -57,7 +57,9 @@ VISITDY_minor_breaks <- function(b, limits, n) {
   setdiff(seq(floor(limits[1]), ceiling(limits[2]), by=1), b)
 }
 
-VISITDY_trans <-
+# Built when called, not when the package is installed, so the object comes
+# from the installed version of scales.
+make_VISITDY_trans <- function() {
   scales::trans_new(
     name="VISITDY",
     transform=VISITDY_transform,
@@ -65,6 +67,7 @@ VISITDY_trans <-
     breaks=VISITDY_breaks(5),
     minor_breaks=VISITDY_minor_breaks
   )
+}
 
 #' A scale for ggplots with SDTM day (DY) numbering
 #'
@@ -85,5 +88,5 @@ scale_x_VISITDY <- function(...) {
   if ("trans" %in% ...names()) {
     stop("Cannot set 'trans' (just use scale_x_continuous())")
   }
-  ggplot2::scale_x_continuous(..., trans=VISITDY_trans)
+  ggplot2::scale_x_continuous(..., trans=make_VISITDY_trans())
 }

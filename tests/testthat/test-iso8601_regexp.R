@@ -786,3 +786,21 @@ test_that("pattern_ISO8601_timezone", {
     make_full_pattern(pattern_ISO8601_timezone())
   )
 })
+
+test_that("pattern_ISO8601_timezone accepts every offset from -14:45 to +14:45", {
+  hours <- sprintf("%02d", 0:14)
+  minutes <- c("00", "15", "30", "45")
+  offsets <- expand.grid(sign = c("+", "-"), hour = hours, minute = minutes)
+  with_minutes <- paste0(offsets$sign, offsets$hour, ":", offsets$minute)
+  hour_only <- paste0(rep(c("+", "-"), each = length(hours)), hours)
+  # Zero is written only as positive by the standard
+  zero_negative <- c("-00", "-00:00")
+  valid <- c(setdiff(c(with_minutes, hour_only), zero_negative), "Z")
+  expect_length(valid, 2 * 15 * 4 + 2 * 15 - 2 + 1)
+  expect_equal(is_ISO8601_timezone(valid), rep(TRUE, length(valid)))
+  expect_equal(is_ISO8601_timezone(zero_negative), c(FALSE, FALSE))
+  expect_equal(
+    is_ISO8601_timezone(c("+15", "-15", "+15:00", "+16:00", "+10:10", "+1", "+10:0")),
+    rep(FALSE, 7)
+  )
+})

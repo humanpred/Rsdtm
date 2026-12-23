@@ -9,7 +9,7 @@ Authors@R:
 Description: Assist with management of clinical trial data in the SDTM and ADaM
   formats.  The package assists with creation, import, export, manipulation,
   and verification of SDTM data.
-Depends: R (>= 3.5)
+Depends: R (>= 4.1)
 Imports:
     dplyr,
     ggplot2,
@@ -17,20 +17,18 @@ Imports:
     lifecycle,
     lubridate,
     metatools,
-    methods,
-    readr,
     rio,
-    rlang,
-    tidyr
+    scales,
+    stats,
+    tools
 Suggests:
     covr,
-    scales,
     spelling,
     testthat (>= 2.1.0),
     tibble
 License: AGPL-3
 Encoding: UTF-8
 LazyData: true
-RoxygenNote: 7.3.2
 URL: https://humanpred.github.io/Rsdtm/
 Language: en-US
+Config/roxygen2/version: 8.1.0

@@ -91,3 +91,9 @@ test_that("data.frame (including tibble) outputs work", {
     info="columns are not replaced"
   )
 })
+
+test_that("c_to_n.data.frame passes arguments on to the column method", {
+  d <- data.frame(LBSTRESC = c("1", "2"))
+  ret <- suppressMessages(c_to_n(d, pattern_numeric = "^1$"))
+  expect_equal(ret$LBSTRESN, c(1, NA))
+})

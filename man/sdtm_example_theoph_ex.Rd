@@ -26,7 +26,7 @@ sdtm_example_theoph_ex
 Example SDTM Exposure Data
 }
 \seealso{
-Other SDTM example data: 
+Other SDTM example data:
 \code{\link{sdtm_example_dataverse_ae}},
 \code{\link{sdtm_example_dataverse_dm}},
 \code{\link{sdtm_example_dataverse_eg}},

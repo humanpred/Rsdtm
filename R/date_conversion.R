@@ -8,8 +8,16 @@
 #'   so it is used as `truncated - 3` for dates.
 #' @param ... Additional arguments passed to `lubridate::ymd_hms()` or
 #'   `lubridate::ymd()`
-#' @return The data with the date converted.  Note that all dates will be
-#'   returned as POSIXct objects, so partial dates will appear as the
+#' @return The data with the date converted.  A vector (or column) whose
+#'   values are all complete dates (\code{YYYY-MM-DD}), blank, or missing is
+#'   returned as a Date vector, so an all-blank column gives a Date vector of
+#'   \code{NA}.  Any other vector is returned as POSIXct (in UTC unless \code{tz} is
+#'   given in \code{...}), and the parts of a value that are missing are filled in
+#'   with their lowest value: a partial date such as \code{"2020-04"} becomes
+#'   midnight on the first day of the month, an hour-only time such as
+#'   \code{"2020-04-02T03"} becomes 03:00:00, and the unknown time written by
+#'   \code{generate_dtc()} (\code{"2020-04-02TUN:UN:UN"}) becomes midnight.  Values that
+#'   cannot be read become \code{NA} with a warning from lubridate.
 #' @family Date management and conversion
 #' @export
 sdtm_dtc_to_datetime <- function(x, ...) {
@@ -63,7 +71,7 @@ sdtm_dtc_to_datetime.character <- function(x, truncated=5, ...) {
 sdtm_dtc_to_datetime.data.frame <- function(x, date_col_pattern="DTC$", ...) {
   date_col_names <- grep(names(x), pattern=date_col_pattern, value=TRUE)
   for (current_name in date_col_names) {
-    x[[current_name]] <- sdtm_dtc_to_datetime(x[[current_name]])
+    x[[current_name]] <- sdtm_dtc_to_datetime(x[[current_name]], ...)
   }
   x
 }
@@ -184,7 +192,8 @@ generate_dtc <- function(datetime=NULL, date=NULL, time=NULL, early_hour="05", a
 #' \code{"T"}.
 #'
 #' @param x An ISO8601 formatted character string, POSIXt object, or Date object
-#' @return A Date object
+#' @return A Date object.  For a POSIXt object, the date is the one in the
+#'   object's own time zone.
 #' @examples
 #' dateany_to_date("2022-01-02")
 #' dateany_to_date("2022-01-02T03:04") # the time part is automatically dropped
@@ -202,7 +211,9 @@ dateany_to_date <- function(x) {
     }
     ret <- base::as.Date(x = substr(x, 1, 10), tryFormats = "%Y-%m-%d")
   } else if (is.POSIXt(x)) {
-    ret <- as.Date(x)
+    # format() gives the date in the value's own time zone; as.Date() on a
+    # POSIXct would give the date in UTC.
+    ret <- as.Date(format(x, "%Y-%m-%d"))
   } else if (inherits(x, "Date")) {
     ret <- x
   } else {
@@ -242,4 +253,177 @@ make_dy <- function(dates, refdt) {
       ady_raw + 1L
     )
   ady
+}
+
+#' Convert --DTC values to POSIXct, keeping only complete date-times
+#'
+#' A value is complete when it has a full calendar date and a time to at least
+#' the minute (seconds, fractional seconds, and a UTC offset are optional).
+#' Leading and trailing white space is removed first.  Blank, missing,
+#' date-only, and partial values give `NA`, never a time made up from the
+#' missing parts.
+#'
+#' @param x A character vector (or factor) of ISO 8601 values, a Date vector
+#'   (no time of day, so all `NA`), or a POSIXt vector (returned as POSIXct).
+#' @param tz The time zone for values without a UTC offset.
+#' @return A POSIXct vector the length of `x`
+#' @keywords Internal
+#' @noRd
+dtc_complete_to_datetime <- function(x, tz = "UTC") {
+  if (inherits(x, "POSIXt")) {
+    return(as.POSIXct(x))
+  }
+  if (inherits(x, "Date")) {
+    x <- format(x, "%Y-%m-%d")
+  } else if (is.factor(x)) {
+    x <- as.character(x)
+  }
+  if (!is.character(x)) {
+    stop("Invalid input class: ", paste(class(x), collapse = ", "))
+  }
+  x <- trimws(x)
+  ret <- rep(NA_real_, length(x))
+  complete <- is_ISO8601_calendar_datetime(x, truncated = 1)
+  if (any(complete)) {
+    ret[complete] <- dtc_complete_to_seconds(x[complete], tz = tz)
+  }
+  as.POSIXct(ret, origin = "1970-01-01", tz = tz)
+}
+
+#' Seconds since 1970-01-01 UTC for complete ISO 8601 calendar date-times
+#'
+#' Each value is split into its local date-time and its UTC offset and read
+#' with one explicit format.  (`lubridate::ymd_hms()` guesses the format from
+#' the whole vector, so the same value can lose its fraction or fail to parse
+#' depending on the other values, and it cannot read "hh:mm" followed by an
+#' offset or a comma as the decimal sign.)
+#'
+#' @param x Character values for which
+#'   `is_ISO8601_calendar_datetime(x, truncated = 1)` is `TRUE`
+#' @inheritParams dtc_complete_to_datetime
+#' @return A numeric vector; `NA` with a warning for a local time that does
+#'   not exist in `tz` (the hour skipped when clocks move forward)
+#' @keywords Internal
+#' @noRd
+dtc_complete_to_seconds <- function(x, tz) {
+  pattern_parts <-
+    paste0(
+      "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2})", # date, hour, minute
+      "(?::([0-9]{2})(?:[.,]([0-9]+))?)?", # second and fraction
+      "(Z|[+-][0-9]{2}(?::[0-9]{2})?)?$" # UTC offset
+    )
+  part_minute <- sub(pattern_parts, "\\1", x, perl = TRUE)
+  part_second <- sub(pattern_parts, "\\2", x, perl = TRUE)
+  part_fraction <- sub(pattern_parts, "\\3", x, perl = TRUE)
+  part_offset <- sub(pattern_parts, "\\4", x, perl = TRUE)
+  part_second[part_second %in% ""] <- "00"
+  local_text <-
+    paste0(
+      part_minute, ":", part_second,
+      ifelse(part_fraction %in% "", "", paste0(".", part_fraction))
+    )
+  format_local <- "%Y-%m-%dT%H:%M:%OS"
+  has_offset <- !(part_offset %in% "")
+  ret <- rep(NA_real_, length(x))
+  if (any(!has_offset)) {
+    parsed_local <- lubridate::fast_strptime(local_text[!has_offset], format = format_local, tz = tz, lt = FALSE)
+    # A local time that does not exist in tz is NA on some platforms and moved
+    # by the skipped hour on others; it does not format back to itself.
+    round_trip <- format(parsed_local, "%Y-%m-%dT%H:%M", tz = tz)
+    exists_local <- !is.na(round_trip) & round_trip == part_minute[!has_offset]
+    ret[!has_offset] <- ifelse(exists_local, as.numeric(parsed_local), NA_real_)
+  }
+  if (any(has_offset)) {
+    offset <- part_offset[has_offset]
+    offset_sign <- ifelse(startsWith(offset, "-"), -1, 1)
+    offset_hour <- as.numeric(ifelse(offset %in% "Z", "0", substr(offset, 2, 3)))
+    offset_minute <- as.numeric(ifelse(nchar(offset) == 6, substr(offset, 5, 6), "0"))
+    offset_seconds <- offset_sign * (offset_hour * 3600 + offset_minute * 60)
+    # The local time is read as if it were UTC, then the offset is removed
+    ret[has_offset] <-
+      as.numeric(lubridate::fast_strptime(local_text[has_offset], format = format_local, tz = "UTC", lt = FALSE)) -
+      offset_seconds
+  }
+  if (any(is.na(ret))) {
+    warning(
+      "Some date-times do not exist in the time zone ", tz,
+      " (for example the hour skipped when clocks move forward) and are NA: ",
+      paste0('"', unique(x[is.na(ret)]), '"', collapse = ", ")
+    )
+  }
+  ret
+}
+
+#' The earliest complete --DTC date-time, or `NA` when it cannot be known
+#'
+#' Blank (including white-space-only) and missing values are ignored.  When a
+#' non-blank value is not a complete date-time (see
+#' `dtc_complete_to_datetime()`) and its known date part is on or before the
+#' date of the earliest complete value, the earliest time is unknown, so the
+#' result is `NA`.  Text with no leading date at all (such as "UNK") says
+#' nothing about when the dose was given, so it also makes the result `NA`.
+#'
+#' @inheritParams dtc_complete_to_datetime
+#' @return A POSIXct scalar
+#' @keywords Internal
+#' @noRd
+dtc_first_datetime <- function(x, tz = "UTC") {
+  if (inherits(x, "Date")) {
+    x <- format(x, "%Y-%m-%d")
+  } else if (is.factor(x)) {
+    x <- as.character(x)
+  }
+  times <- dtc_complete_to_datetime(x, tz = tz)
+  if (all(is.na(times))) {
+    return(times[NA_integer_])
+  }
+  idx_first <- which.min(times)
+  if (is.character(x)) {
+    x <- trimws(x)
+    incomplete <- is.na(times) & !is.na(x) & !(x %in% "")
+    # The leading year, year-month, or year-month-day
+    date_match <- regexpr("^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?", x[incomplete])
+    if (any(date_match < 0)) {
+      # Text without a date (such as "UNK") could be the earliest dose
+      return(times[NA_integer_])
+    }
+    incomplete_date <- substr(x[incomplete], 1, attr(date_match, "match.length"))
+    # The date as written, so a value with a UTC offset keeps its own date
+    first_date <- substr(x[idx_first], 1, 10)
+    if (!all(dtc_date_part_after(incomplete_date, first_date))) {
+      return(times[NA_integer_])
+    }
+  }
+  times[idx_first]
+}
+
+#' Is a (possibly partial) date certainly after a complete date?
+#'
+#' Year, month, and day are compared as numbers, so the result does not depend
+#' on the session's collation.  A partial date is after `first_date` only when
+#' its known parts show it: `"2015-05"` is after `"2015-04-13"`, but
+#' `"2015-04"` may be the same day, so it is not.
+#'
+#' @param date A character vector of `"YYYY"`, `"YYYY-MM"`, or `"YYYY-MM-DD"`
+#' @param first_date A complete date, `"YYYY-MM-DD"`
+#' @return A logical vector the length of `date`
+#' @keywords Internal
+#' @noRd
+dtc_date_part_after <- function(date, first_date) {
+  year <- as.integer(substr(date, 1, 4))
+  month <- dtc_date_number(date, 6)
+  day <- dtc_date_number(date, 9)
+  first_year <- as.integer(substr(first_date, 1, 4))
+  first_month <- as.integer(substr(first_date, 6, 7))
+  first_day <- as.integer(substr(first_date, 9, 10))
+  later_day <- !is.na(day) & day > first_day
+  later_month <- !is.na(month) & (month > first_month | (month == first_month & later_day))
+  year > first_year | (year == first_year & later_month)
+}
+
+#' The two-digit number starting at `start` in a partial date, `NA` when the
+#' date is too short to have it
+#' @noRd
+dtc_date_number <- function(x, start) {
+  ifelse(nchar(x) >= start + 1, as.integer(substr(x, start, start + 1)), NA_integer_)
 }

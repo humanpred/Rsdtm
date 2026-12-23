@@ -24,10 +24,16 @@ codelists
 datetime
 ddd
 difftime
+dplyr
+ggplot
 ggplots
 hms
 https
 lubridate
+metatools
+readr
+rlang
+tidyr
 trimws
 wikipedia
 ymd

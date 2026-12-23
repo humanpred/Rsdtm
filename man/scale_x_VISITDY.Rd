@@ -22,7 +22,7 @@ ggplot(data.frame(x=-7:14, y=-7:14), aes(x=x, y=y, label=x)) +
 }
 }
 \seealso{
-Other Output support: 
-\code{\link{make_param_label}()}
+Other Output support:
+\code{\link[=make_param_label]{make_param_label()}}
 }
 \concept{Output support}

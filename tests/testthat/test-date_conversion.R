@@ -137,3 +137,137 @@ test_that("make_dy", {
     c(-1L, 1L, 1L, NA_integer_)
   )
 })
+
+test_that("dtc_complete_to_datetime keeps only complete date-times", {
+  expect_equal(
+    dtc_complete_to_datetime(
+      c("2015-04-13T08:00", "2015-04-13T08:00:01.5", "2015-04-13T08:00+02:00",
+        "2015-04-13T08:00:00-01:30", "2015-04-13T08", "2015-04-13", "2015-04",
+        "2015-04-13TUN:UN:UN", "", NA)
+    ),
+    as.POSIXct(
+      c("2015-04-13 08:00:00", "2015-04-13 08:00:01.5", "2015-04-13 06:00:00",
+        "2015-04-13 09:30:00", NA, NA, NA, NA, NA, NA),
+      tz = "UTC"
+    )
+  )
+  expect_equal(dtc_complete_to_datetime(character()), as.POSIXct(numeric(), origin = "1970-01-01", tz = "UTC"))
+  expect_equal(dtc_complete_to_datetime(NA_character_), as.POSIXct(NA_real_, tz = "UTC"))
+  expect_equal(dtc_complete_to_datetime(as.Date("2015-04-13")), as.POSIXct(NA_real_, tz = "UTC"))
+  expect_error(dtc_complete_to_datetime(5), regexp = "Invalid input class: numeric")
+})
+
+test_that("dtc_complete_to_datetime reads values without an offset in tz", {
+  skip_if_no_time_zone("America/New_York")
+  expect_equal(
+    dtc_complete_to_datetime("2015-04-13T08:00", tz = "America/New_York"),
+    as.POSIXct("2015-04-13 08:00", tz = "America/New_York")
+  )
+})
+
+test_that("dateany_to_date and make_dy keep the date of a date-time in its own time zone", {
+  skip_if_no_time_zone(c("America/New_York", "Asia/Tokyo"))
+  late_ny <- as.POSIXct("2022-01-02 22:00", tz = "America/New_York")
+  early_tokyo <- as.POSIXct("2022-01-02 01:00", tz = "Asia/Tokyo")
+  expect_equal(dateany_to_date(late_ny), as.Date("2022-01-02"))
+  expect_equal(dateany_to_date(early_tokyo), as.Date("2022-01-02"))
+  expect_equal(dateany_to_date(as.POSIXlt(late_ny)), as.Date("2022-01-02"))
+  expect_equal(dateany_to_date(as.POSIXlt(early_tokyo)), as.Date("2022-01-02"))
+  expect_equal(
+    dateany_to_date(c(late_ny, NA)),
+    as.Date(c("2022-01-02", NA))
+  )
+  expect_equal(make_dy(late_ny, "2022-01-02"), 1L)
+  expect_equal(make_dy(early_tokyo, "2022-01-02"), 1L)
+  expect_equal(make_dy("2022-01-03", late_ny), 2L)
+})
+
+test_that("sdtm_dtc_to_datetime data.frame and list methods pass arguments on", {
+  d <- data.frame(XXDTC = c("2020-01-02T03:04", "2020-01-02T03"), XXORRES = "A")
+  # truncated = 1 requires minutes, so the hour-only value does not parse
+  expect_warning(
+    ret_truncated <- sdtm_dtc_to_datetime(d, truncated = 1),
+    regexp = "1 failed to parse"
+  )
+  expect_equal(ret_truncated$XXDTC, as.POSIXct(c("2020-01-02 03:04", NA), tz = "UTC"))
+  expect_equal(sdtm_dtc_to_datetime(d)$XXORRES, c("A", "A"))
+})
+
+test_that("sdtm_dtc_to_datetime data.frame and list methods pass tz on", {
+  skip_if_no_time_zone("America/New_York")
+  d <- data.frame(XXDTC = c("2020-01-02T03:04", "2020-01-02T03"), XXORRES = "A")
+  expect_equal(
+    sdtm_dtc_to_datetime(d, tz = "America/New_York")$XXDTC,
+    as.POSIXct(c("2020-01-02 03:04", "2020-01-02 03:00"), tz = "America/New_York")
+  )
+  expect_equal(
+    sdtm_dtc_to_datetime(list(XX = d), tz = "America/New_York")$XX$XXDTC,
+    as.POSIXct(c("2020-01-02 03:04", "2020-01-02 03:00"), tz = "America/New_York")
+  )
+})
+
+test_that("import_sdtm sends ... to rio::import only, also with auto_dtc", {
+  ld_sdtm <-
+    suppressMessages(
+      import_sdtm(path = test_path("example-sdtm"), auto_dtc = TRUE, setclass = "tbl_df")
+    )
+  expect_s3_class(ld_sdtm$DM, "tbl_df")
+  expect_s3_class(ld_sdtm$DM$RFPENDTC, "POSIXct")
+  expect_equal(nrow(ld_sdtm$DM), nrow(suppressMessages(import_sdtm(test_path("example-sdtm/dm.xpt")))$DM))
+})
+
+test_that("dtc_complete_to_datetime reads every complete form the pattern accepts", {
+  # Each accepted complete form and the instant (in UTC) it stands for
+  forms <-
+    rbind(
+      data.frame(dtc = "2020-04-02T03:04", utc = "2020-04-02 03:04:00"),
+      data.frame(dtc = "2020-04-02T03:04:05", utc = "2020-04-02 03:04:05"),
+      data.frame(dtc = "2020-04-02T03:04:05.5", utc = "2020-04-02 03:04:05.5"),
+      data.frame(dtc = "2020-04-02T03:04:05,5", utc = "2020-04-02 03:04:05.5"),
+      data.frame(dtc = "2020-04-02T23:59:59.999", utc = "2020-04-02 23:59:59.999"),
+      data.frame(dtc = "2020-04-02T03:04Z", utc = "2020-04-02 03:04:00"),
+      data.frame(dtc = "2020-04-02T03:04:05Z", utc = "2020-04-02 03:04:05"),
+      data.frame(dtc = "2020-04-02T03:04:05.5Z", utc = "2020-04-02 03:04:05.5"),
+      data.frame(dtc = "2020-04-02T03:04:05,5Z", utc = "2020-04-02 03:04:05.5"),
+      data.frame(dtc = "2020-04-02T03:04+02", utc = "2020-04-02 01:04:00"),
+      data.frame(dtc = "2020-04-02T03:04+02:30", utc = "2020-04-02 00:34:00"),
+      data.frame(dtc = "2020-04-02T03:04-00:30", utc = "2020-04-02 03:34:00"),
+      data.frame(dtc = "2020-04-02T03:04:05-10:00", utc = "2020-04-02 13:04:05"),
+      data.frame(dtc = "2020-04-02T03:04:05+14", utc = "2020-04-01 13:04:05"),
+      data.frame(dtc = "2020-04-02T03:04:05.123+05:45", utc = "2020-04-01 21:19:05.123"),
+      data.frame(dtc = "2020-04-02T03:04:05,25-00:15", utc = "2020-04-02 03:19:05.25")
+    )
+  expect_equal(
+    is_ISO8601_calendar_datetime(forms$dtc, truncated = 1),
+    rep(TRUE, nrow(forms))
+  )
+  expect_no_warning(ret <- dtc_complete_to_datetime(forms$dtc))
+  expect_equal(ret, as.POSIXct(forms$utc, tz = "UTC"), tolerance = 1e-6)
+})
+
+test_that("dtc_complete_to_datetime with a non-UTC tz gives no message and the same instants", {
+  skip_if_no_time_zone("America/New_York")
+  x <- c("2015-04-13T08:00Z", "2015-04-13T08:00+02:00", "2015-04-13T08:00")
+  expect_no_message(ret <- dtc_complete_to_datetime(x, tz = "America/New_York"))
+  expect_equal(attr(ret, "tzone"), "America/New_York")
+  expect_equal(
+    as.numeric(ret),
+    as.numeric(as.POSIXct(c("2015-04-13 08:00", "2015-04-13 06:00", "2015-04-13 12:00"), tz = "UTC"))
+  )
+  ex <- data.frame(USUBJID = "A", EXTRT = "X", EXSTDTC = "2015-04-13T08:00Z")
+  expect_no_message(ret_first <- sdtm_first_dose(ex, tz = "America/New_York"))
+  expect_equal(as.numeric(ret_first$DTC_first_dose), as.numeric(as.POSIXct("2015-04-13 08:00", tz = "UTC")))
+})
+
+test_that("dtc_complete_to_datetime gives NA with a warning for a local time that does not exist", {
+  skip_if_no_time_zone("America/New_York")
+  # Clocks in New York moved from 02:00 to 03:00 on 2015-03-08
+  expect_warning(
+    ret <- dtc_complete_to_datetime(c("2015-03-08T02:30", "2015-03-08T03:30"), tz = "America/New_York"),
+    regexp = 'Some date-times do not exist in the time zone America/New_York (for example the hour skipped when clocks move forward) and are NA: "2015-03-08T02:30"',
+    fixed = TRUE
+  )
+  expect_equal(ret, as.POSIXct(c(NA, "2015-03-08 03:30"), tz = "America/New_York"))
+  # With a UTC offset the instant is known, so it exists
+  expect_no_warning(dtc_complete_to_datetime("2015-03-08T02:30-05:00", tz = "America/New_York"))
+})
